@@ -1,22 +1,13 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Tally</title>
-<meta name="description" content="Score any game and track every player's stats.">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tally">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-</head>
-<body>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tally"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<style>html,body{margin:0;padding:0}[hidden]{display:none!important}</style></head><body>
+
 <style>
 /* Layout: iOS inset-grouped app in a single phone-width column, large titles, translucent tab bar, bottom sheets */
 :root{
@@ -163,6 +154,11 @@ td.hi{color:var(--accent);font-weight:600}
 tfoot th,tfoot td{font-weight:700;border-top:1px solid var(--sep);font-family:var(--rounded)}
 tfoot th{text-align:left}
 .link-btn{border:0;background:none;color:var(--accent);padding:10px 4px;font-size:15px}
+.link-btn.danger{color:var(--red)}
+.sample-bar{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 32px);margin:calc(8px + env(safe-area-inset-top,0px)) 16px 0;padding:8px 14px;border:0;border-radius:12px;background:#FF9F0A;color:#000;font-size:13px}
+.sample-bar span{opacity:.75}
+.action-btn.safe{color:var(--accent)}
+.sample-bar + .navbar{top:0}
 
 /* leaderboard */
 .rank{width:22px;text-align:center;font-family:var(--rounded);font-weight:700;color:var(--label2);flex:none;font-variant-numeric:tabular-nums}
@@ -212,7 +208,10 @@ tfoot th{text-align:left}
 .sheet-wrap.open .sheet{transform:none}
 .sheet .group,.sheet .card{background:var(--sheetcard)}
 .sheet .stack .avatar{box-shadow:0 0 0 2px var(--sheetcard)}
-.grabber{width:36px;height:5px;border-radius:3px;background:var(--label3);margin:6px auto 0}
+.grabber{width:36px;height:5px;border-radius:3px;background:var(--label3);margin:6px auto 0;position:relative;cursor:grab}
+.grabber::before{content:"";position:absolute;inset:-10px -70px -4px}
+.sheet-h{cursor:grab}
+.sheet-h button{cursor:pointer}
 .sheet-h{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:52px;background:var(--sheet);
   margin-left:calc(-1 * var(--gut-l));margin-right:calc(-1 * var(--gut-r));padding-left:var(--gut-l);padding-right:var(--gut-r)}
 .sheet-h .l{justify-self:start} .sheet-h .r{justify-self:end}
@@ -227,7 +226,6 @@ input::placeholder{color:var(--label3)}
 .field{flex:1;font-size:17px;padding:2px 0}
 .field.right{text-align:right}
 .num-in{width:96px;flex:none;text-align:right;background:var(--fill);border-radius:10px;padding:8px 12px;font-family:var(--rounded);font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
-.num-in:focus{box-shadow:0 0 0 2px var(--accent)}
 .sign{width:40px;height:38px;border:0;border-radius:10px;background:var(--fill);color:var(--label2);font-size:15px;font-weight:600;flex:none}
 .check{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--label3);display:grid;place-items:center;flex:none;font-size:13px;font-weight:700;color:var(--onaccent);font-variant-numeric:tabular-nums}
 .check.on{background:var(--accent);border-color:var(--accent)}
@@ -254,7 +252,7 @@ input::placeholder{color:var(--label3)}
 .action-cancel{margin-top:8px;width:100%;border:0;border-radius:12px;background:var(--sheetcard);padding:16px;font-size:18px;font-weight:600;color:var(--accent)}
 
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:90;background:var(--label);color:var(--bg);
-  padding:10px 16px;border-radius:999px;font-size:15px;font-weight:500;max-width:calc(100% - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+  padding:10px 18px;border-radius:20px;font-size:15px;font-weight:500;line-height:1.3;text-align:center;width:max-content;max-width:min(calc(100% - 32px),420px);text-wrap:balance;box-shadow:0 6px 24px rgba(0,0,0,.18);pointer-events:none}
 
 /* featured-game entry */
 .tag{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--accent);background:var(--tint);border-radius:5px;padding:2px 6px;flex:none}
@@ -277,16 +275,19 @@ input::placeholder{color:var(--label3)}
 .frow.half .fl,.frow.third .fl{font-size:14px;text-align:center}
 .frow.third .fl .t2{font-size:12px}
 .stepper{display:flex;align-items:center;background:var(--fill);border-radius:10px;flex:none;overflow:hidden}
-.stepper button{width:38px;height:38px;border:0;background:none;color:var(--accent);font-size:22px;font-weight:500;line-height:1;flex:none}
+.stepper button{width:42px;height:42px;border:0;background:none;color:var(--accent);font-size:22px;font-weight:500;line-height:1;flex:none}
 .stepper button:active{background:var(--fill)}
 .stepper input{width:44px;text-align:center;font-family:var(--rounded);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;padding:0}
 .frow.third .stepper button{width:30px}
 .frow.third .stepper input{width:100%;flex:1}
 .frow.half .stepper input{flex:1}
 .frow.tog .check{width:28px;height:28px}
+.frow.tog.half,.frow.tog.third{align-items:center;justify-content:space-between}
+.frow.tog.half .fl,.frow.tog.third .fl{width:100%}
+.frow.tog.half .check,.frow.tog.third .check{width:32px;height:32px;margin:5px 0}
 .rsum{background:var(--tint);border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.4;margin-bottom:12px}
 .rsum:empty{display:none}
-.mk{font-style:normal;color:var(--gold);font-size:12px;margin-left:3px}
+.mk{font-style:normal;color:var(--gold);font-size:12px;margin-right:3px}
 .mk2{display:block;font-size:11px;color:var(--label2)}
 .mk2.ok{color:var(--green)}
 .chips.wrap{flex-wrap:wrap;margin:0;padding:0;overflow:visible}
@@ -366,6 +367,8 @@ tr.tap:active td,tr.tap:active th{background:var(--fill)}
 .info-actions .btn{font-size:15px;height:46px;padding:0 8px}
 textarea{display:block;width:100%;font:inherit;font-size:16px;line-height:1.45;color:var(--label);background:transparent;border:0;outline:0;resize:vertical;padding:12px 16px;min-height:150px}
 textarea::placeholder{color:var(--label3)}
+.frow.off{opacity:.38;transition:opacity .2s}
+.kcell:disabled{cursor:default}
 .frow.tog:disabled{opacity:.55}
 .frow.tog:disabled .check{opacity:.5}
 
@@ -651,7 +654,126 @@ input.code-in:focus{box-shadow:0 0 0 2px var(--accent)}
 .mini-seg{width:150px;font-family:var(--font);font-weight:400}
 .mini-seg .seg button{padding:5px 6px;font-size:12px}
 
-@media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}.offarrow,.pool-surf,.splash i{animation:none}.timer-card.up{animation:none}}
+/* welcome */
+.welcome{position:fixed;inset:0;z-index:80;background:var(--bg);overflow-y:auto;opacity:0;transition:opacity .25s;
+  padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));padding-left:var(--gut-l);padding-right:var(--gut-r)}
+.welcome.on{opacity:1}
+.wl-in{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;gap:24px}
+.wl-body{flex:1;display:flex;flex-direction:column;gap:14px;padding-top:24px}
+.wl-body.center{align-items:center;justify-content:center;text-align:center;padding-top:0}
+.wl-body h1{margin:0;font-family:var(--display);font-size:34px;line-height:1.12;font-weight:800;letter-spacing:-.3px;text-wrap:balance}
+.wl-body > p{margin:0 0 6px;color:var(--label2);font-size:17px;line-height:1.4;max-width:34ch}
+.wl-art{width:132px;height:132px;margin-bottom:12px;filter:drop-shadow(0 14px 28px rgba(0,88,208,.3));animation:wlpop .6s cubic-bezier(.2,1.4,.4,1) both}
+.wl-art svg{width:100%;height:100%;display:block}
+@keyframes wlpop{from{transform:scale(.6);opacity:0}}
+.wl-foot{display:grid;gap:12px;justify-items:center}
+.wl-foot .btn{width:100%}
+.wl-dots{display:flex;gap:7px}
+.wl-dots i{width:7px;height:7px;border-radius:50%;background:var(--label3);transition:width .25s,background .25s}
+.wl-dots i.on{width:20px;border-radius:4px;background:var(--accent)}
+.wl-list{margin-top:4px}
+.row.pop-in{animation:popin .32s cubic-bezier(.2,1.2,.4,1)}
+@keyframes popin{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation-duration:3s}.wl-art{animation:none}.offarrow,.pool-surf,.splash i{animation:none}.timer-card.up{animation:none}}
+
+/* ===== app feel ===== */
+html{background:var(--bg);overscroll-behavior:none;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg{-webkit-user-drag:none}
+button,a,label,input,textarea{touch-action:manipulation}
+:focus:not(:focus-visible){outline:none}
+.sheet{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* pressed states, like native controls */
+.btn,.pill,.chip,.opt,.kind,.sym-btn,.have-chip,.tchip,.eq,.rp-skip,.code-chip,.pro-card,.acct-card,.rate-card,.addbtn,.tool-btn,.icon-btn,.toc-row,.stepper button,.seg button,.lmain{transition:transform .18s cubic-bezier(.2,.8,.2,1),opacity .15s,background-color .15s}
+.btn:active:not(:disabled),.pill:active:not(:disabled),.chip:active,.opt:active,.kind:active:not(:disabled),.sym-btn:active,.have-chip:active,.tchip:active,.eq:active,.rp-skip:active,.pro-card:active,.acct-card:active,.rate-card:active,.addbtn:active,.tool-btn:active,.icon-btn:active{transform:scale(.96)}
+.btn:active:not(:disabled){opacity:.85}
+.nav-btn:active:not(:disabled),.nav-back:active,.link-btn:active,.inline-link:active,.add-btn:active:not(:disabled),.sheet-h button:active:not(:disabled){opacity:.35}
+.frow.tog{transition:background-color .15s}
+.frow.tog:active:not(:disabled){background:var(--fill)}
+.check{transition:background-color .18s,border-color .18s,transform .18s}
+.check.pop{animation:tick .28s cubic-bezier(.2,1.6,.4,1)}
+@keyframes tick{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.tab svg{transition:transform .15s}
+.tab:active svg{transform:scale(.86)}
+.stepper button:active{background:var(--fill);transform:scale(.9)}
+.seg button{transition:background-color .2s,box-shadow .2s}
+/* screens slide in and out */
+#view.v-push{animation:vpush .34s cubic-bezier(.2,.85,.25,1)}
+#view.v-pop{animation:vpop .34s cubic-bezier(.2,.85,.25,1)}
+#view.v-tab{animation:vtab .22s ease-out}
+@keyframes vpush{from{transform:translateX(56px);opacity:0}}
+@keyframes vpop{from{transform:translateX(-56px);opacity:0}}
+@keyframes vtab{from{opacity:0;transform:translateY(6px)}}
+#view.swiping{transition:none;box-shadow:-10px 0 30px rgba(0,0,0,.12)}
+#view.swipe-snap{transition:transform .28s cubic-bezier(.2,.85,.25,1),opacity .28s}
+/* a compact title appears when a large title scrolls away */
+.minibar{position:fixed;left:0;right:0;top:0;z-index:9;height:calc(44px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);display:grid;place-items:center;
+  background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep);font-weight:600;font-size:17px;
+  opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .2s,transform .2s}
+.minibar.on{opacity:1;transform:none}
+/* toast: springs in, and sits at the top while a sheet is open */
+.toast{animation:toastin .34s cubic-bezier(.2,1.3,.4,1)}
+@keyframes toastin{from{opacity:0;transform:translate(-50%,14px) scale(.94)}}
+body.sheet-open .toast{bottom:auto;top:calc(10px + env(safe-area-inset-top,0px));animation-name:toastdn}
+@keyframes toastdn{from{opacity:0;transform:translate(-50%,-14px) scale(.94)}}
+/* play: the score button floats above the tab bar */
+.cta{position:sticky;bottom:calc(62px + env(safe-area-inset-bottom,0px));z-index:4;margin-top:16px}
+.cta .btn:not(:disabled){box-shadow:0 8px 22px color-mix(in srgb,var(--accent) 35%,transparent)}
+.board .score-row{will-change:auto}
+.score-row.bump{animation:rowbump .9s ease-out}
+@keyframes rowbump{0%{background:var(--tint)}100%{background:transparent}}
+.score-row .total{transition:color .3s}
+.bidline{display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:var(--tint);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.bidline b{font-weight:600;color:var(--accent)}
+.bidline span{color:var(--label2);text-align:right}
+.bidtag{font-weight:600;color:var(--accent)}
+.bidtag::after{content:" · ";color:var(--label2);font-weight:400}
+/* score boxes and the number pad */
+.kcell{border:0;background:none;color:var(--label);font-family:var(--rounded);font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;width:50px;height:42px;padding:0;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;flex:none;transition:background-color .15s,color .15s;cursor:pointer}
+.frow.half .kcell,.frow.third .kcell{flex:1;width:auto;min-width:0}
+.stepper .kcell{color:var(--label);font-size:20px;font-weight:700;height:42px;width:50px}
+.frow.half .stepper .kcell,.frow.third .stepper .kcell{width:auto}
+.stepper .kcell:active{transform:none;background:none}
+.stepper .kcell.on{color:var(--accent);background:var(--tint)}
+.kcell.num-in{width:104px;justify-content:flex-end;padding:0 12px;background:var(--fill);border-radius:10px;font-size:21px;font-weight:600}
+.kcell .ph{color:var(--label3)}
+.kcell.on,.kcell.num-in.on{background:var(--tint);color:var(--accent)}
+.kcell.on .ph{color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.kcell.on::after{content:"";width:2px;height:22px;margin-left:2px;border-radius:1px;background:var(--accent);animation:caret 1.05s steps(1) infinite}
+.kcell.on.fresh::after{animation:none;opacity:0;width:0;margin:0}
+.kcell.on.fresh{box-shadow:inset 0 -2.5px 0 var(--accent)}
+@keyframes caret{50%{opacity:0}}
+.kcell.shake{animation:shake .32s}
+@keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.free .kcell{width:74px;height:52px;font-size:28px}
+.sheet.kp{padding-bottom:0}
+.kpad{position:sticky;bottom:0;z-index:3;margin:14px calc(-1 * var(--gut-r)) 0 calc(-1 * var(--gut-l));padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px));
+  background:color-mix(in srgb,var(--sheet) 86%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);
+  animation:kpin .3s cubic-bezier(.2,.9,.25,1);-webkit-user-select:none;user-select:none;touch-action:none}
+@keyframes kpin{from{transform:translateY(60px);opacity:0}}
+.kp-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 6px 8px;min-height:40px}
+.kp-pos{font-size:12px;font-weight:600;color:var(--label2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kp-who{display:flex;align-items:center;gap:9px;min-width:0}
+.kp-who .avatar.sm{width:28px;height:28px;font-size:11px}
+.kp-who span{display:grid;min-width:0;line-height:1.2}
+.kp-who b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp-who small{font-size:12px;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kp-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.kp-key.k-next{grid-column:4;grid-row:3 / span 2;height:auto;background:var(--accent);color:var(--onaccent);box-shadow:none;font-family:var(--font);font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:7px}
+.kp-key.k-next.down{background:color-mix(in srgb,var(--accent) 80%,#000)}
+.kp-key.k-0{grid-column:2 / span 2}
+.kp-key.k-hide{color:var(--label2)}
+.kp-key{height:clamp(42px,6.2vh,52px);border:0;border-radius:10px;background:var(--sheetcard);box-shadow:0 1px 0 rgba(0,0,0,.16);color:var(--label);font-family:var(--rounded);font-size:25px;font-weight:500;
+  display:grid;place-items:center;transition:background-color .1s,transform .1s}
+.kp-key.down{background:color-mix(in srgb,var(--sheetcard) 70%,var(--label3));transform:scale(.97)}
+.kp-key.fn{background:transparent;box-shadow:none;color:var(--label)}
+.kp-key.fn.down{background:var(--fill)}
+.kp-key.off{visibility:hidden}
+.btn.nudge{animation:nudgeb .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes nudgeb{40%{transform:scale(1.04)}}
+@media (prefers-reduced-motion:reduce){#view.v-push,#view.v-pop,#view.v-tab,.toast,.kpad,.score-row.bump,.kcell.shake,.btn.nudge,.check.pop{animation:none}.kcell.on::after{animation:none}}
 @media (prefers-reduced-motion:reduce){.sheet,.scrim,.switch,.switch::after,.replay,.rp-bar i,.lava{transition:none}.rp-call.pop,.lrow.flash,.lava::after,.bubbles i,.tok.hit .avatar{animation:none}}
 </style>
 
@@ -676,8 +798,10 @@ input.code-in:focus{box-shadow:0 0 0 2px var(--accent)}
   <div class="scrim" data-a="closeSheet"></div>
   <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 </div>
+<div class="minibar" id="minibar" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="replay" id="replay" role="dialog" aria-modal="true" aria-label="Game replay" hidden></div>
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-label="Welcome to Tally" hidden></div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -809,8 +933,10 @@ const ENGINES = {
     hint:() => 'Each card played to the Dutch piles is +1. Each card left in the Blitz pile is −2.',
     fields:() => [
       {k:'blitz', type:'tog', one:true, label:'Blitzed', sub:'Emptied their Blitz pile and ended the hand'},
-      {k:'played', type:'step', min:0, max:60, w:'half', label:'Cards played', sub:'+1 each'},
-      {k:'left', type:'step', min:0, max:10, w:'half', label:'Blitz pile left', sub:'−2 each'}],
+      {k:'left', type:'step', min:0, max:10, w:'half', label:'Blitz pile left', sub:'−2 each'},
+      {k:'played', type:'step', min:0, max:60, w:'half', label:'Cards played', sub:'+1 each'}],
+    seq:['left', 'played'],
+    skipKey:(d, k) => k === 'left' && !!d.blitz,
     fix(d, k){ if(k === 'blitz' && d.blitz) d.left = 0; if(k === 'left' && num(d.left) > 0) d.blitz = false; },
     // Only one way to end a hand: if exactly one player has an empty Blitz pile, they blitzed
     after(g, D){
@@ -838,16 +964,20 @@ const ENGINES = {
   fivecrowns:{
     unit:'Round',
     note:'Tracks who goes out, zero rounds, and wilds or Jokers caught in hand.',
-    roundLabel:(g, i) => `Round ${i+1} of 11 · ${i+3} cards · ${WILDS[i]} wild`,
+    roundName:i => `${WILDS[i] || 'Round ' + (i + 1)} Round`,
+    roundLabel:(g, i) => `${i+3} cards · ${WILDS[i]} wild · round ${i+1} of 11`,
     goal:() => '11 rounds · lowest score wins',
     hint:() => 'Whoever goes out scores 0. Everyone else adds up their hand: number cards at face value, J 11, Q 12, K 13, wilds 20, Jokers 50.',
-    fields:() => [
-      {k:'out', type:'tog', one:true, label:'Went out', sub:'Laid down every card first · scores 0'},
-      {k:'pts', type:'num', label:'Points left in hand'},
-      {k:'wild', type:'step', min:0, max:12, w:'half', label:'Wilds held', sub:'Included above'},
-      {k:'joker', type:'step', min:0, max:6, w:'half', label:'Jokers held', sub:'Included above'}],
+    noQuick:true,
+    skipKey:(d, k) => k === 'pts' && !!d.out, offWhenSkipped:true,
+    fields:() => [{k:'out', type:'tog', one:true, label:'Went out'}, {k:'pts', type:'num', label:'Points left in hand'}],
     quickFields:() => [{k:'out', type:'tog', one:true, label:'Went out', sub:'Laid down every card first · scores 0'}, {k:'pts', type:'num', label:'Points left in hand'}],
     fix(d, k){ if(k === 'out' && d.out){ d.pts = ''; d.wild = 0; d.joker = 0; } if(k !== 'out' && (num(d.pts) > 0 || num(d.wild) || num(d.joker))) d.out = false; },
+    // Once every hand is counted, a lone 0 must be the player who went out
+    after(g, D){
+      if(g.players.some(p => D[p].out) || !g.players.every(p => filled(D[p].pts))) return;
+      const z = g.players.filter(p => num(D[p].pts) === 0); if(z.length === 1) D[z[0]].out = true;
+    },
     compute(g, D, i, mode){
       const scores = {}, detail = {};
       g.players.forEach(p => { const d = D[p], v = d.out ? 0 : num(d.pts); scores[p] = v;
@@ -862,7 +992,7 @@ const ENGINES = {
       const R = dr(pid, gs); if(!R.length) return null; const out = R.filter(x => x.d.out).length; const RD = R.filter(x => x.d.joker != null);
       return [{label:'Went out first', v:out, best:'high'}, {label:'Go-out rate', v:out / R.length, f:'%', best:'high'},
         {label:'Zero rounds', v:R.filter(x => x.s === 0).length, best:'high', sub:'including going out'}, {label:'Avg points per round', v:avg(R, x => x.s), f:1, best:'low'},
-        {label:'Worst round', v:Math.max(...R.map(x => x.s)), best:'low'}, {label:'Jokers caught holding', v:RD.length ? RD.reduce((s,x) => s + x.d.joker, 0) : null, best:'low'}];
+        {label:'Worst round', v:Math.max(...R.map(x => x.s)), best:'low'}];
     },
     sim(g, ps, i, r){ const D = {}, w = r.pick(ps, p => p.k ** 4);
       ps.forEach(p => { if(p === w){ D[p.id] = {out:true, pts:'0', wild:0, joker:0}; return; }
@@ -877,6 +1007,7 @@ const ENGINES = {
     goal:g => `${g.maxRounds} rounds · highest score wins`,
     hint:() => 'Hit your bid exactly for 20 points plus 10 per trick. Miss it and lose 10 for every trick you were off by.',
     fields:(g, pid, i) => [{k:'bid', type:'step', min:0, max:i+1, w:'half', label:'Bid'}, {k:'tricks', type:'step', min:0, max:i+1, w:'half', label:'Tricks won'}],
+    seq:['bid', 'tricks'],
     compute(g, D, i, mode){
       if(mode === 'quick') return quickCompute(g, D);
       const c = i + 1; let sb = 0, st = 0; const scores = {}, detail = {};
@@ -900,7 +1031,7 @@ const ENGINES = {
       ps.forEach(p => { const t = D[p.id].tricks; D[p.id].bid = r.rnd() < .5 * p.k ? t : Math.max(0, t + (r.rnd() < .5 ? -1 : 1)); }); return D; }
   },
 
-  sushi:{
+  sushi:{ noAutoPad:true,
     unit:'Round', tabs:true,
     note:'Count each player’s dishes. Tally scores maki, desserts and every set for you.',
     roundLabel:(g, i) => `Round ${i+1} of 3`,
@@ -971,7 +1102,7 @@ const ENGINES = {
     hint:() => 'Score 1 point for every tile in each line you added to. A Qwirkle (a line of all 6) scores 12. Going out first adds 6.',
     fields:() => [
       {k:'pts', type:'step', min:0, max:99, label:'Points this turn', sub:'Including Qwirkle bonuses'},
-      {k:'qw', type:'step', min:0, max:4, w:'half', label:'Qwirkles', sub:'Lines of 6'},
+      {k:'qw', type:'step', min:0, max:4, w:'half', label:'Qwirkles', sub:'Lines of 6', noNext:true},
       {k:'trade', type:'tog', w:'half', label:'Traded', sub:'Swapped tiles · 0'},
       {k:'out', type:'tog', one:true, label:'Played last tile', sub:'Ends the game · +6 bonus'}],
     quickFields:() => [{k:'pts', type:'num', label:'Points this turn'}, {k:'out', type:'tog', one:true, label:'Played last tile', sub:'Ends the game · +6 bonus'}],
@@ -1004,7 +1135,7 @@ const ENGINES = {
         const qw = r.rnd() < .055 * p.k ? 1 : 0; D[p.id] = {qw, pts:Math.round(r.ri(2, 11) * p.k) + qw * 12, out:p === w}; }); return D; }
   },
 
-  phase10:{
+  phase10:{ onlyQuick:true,
     unit:'Hand',
     note:'Count penalty cards by type. Tracks phases, go-outs and the phase that trips you up.',
     roundLabel:(g, i) => `Hand ${i+1}`,
@@ -1016,6 +1147,7 @@ const ENGINES = {
       {k:'low', type:'step', min:0, max:20, w:'half', label:'Cards 1–9', sub:'5 each'}, {k:'high', type:'step', min:0, max:20, w:'half', label:'Cards 10–12', sub:'10 each'},
       {k:'skip', type:'step', min:0, max:8, w:'half', label:'Skips', sub:'15 each'}, {k:'wild', type:'step', min:0, max:8, w:'half', label:'Wilds', sub:'25 each'}]; },
     quickFields(g, pid){ const f = this.fields(g, pid); return [f[0], f[1], {k:'pts', type:'num', label:'Penalty points'}]; },
+    skipKey:(d, k) => !!d.out && ['low','high','skip','wild','pts'].includes(k), offWhenSkipped:true,
     fix(d, k){
       if(k === 'out' && d.out){ d.made = true; d.low = d.high = d.skip = d.wild = 0; d.pts = ''; }
       if(k === 'made' && !d.made) d.out = false;
@@ -1066,6 +1198,9 @@ const ENGINES = {
   }
 };
 const eng = g => engOf(g.tid);
+// What a round is called: "Round 3", or "5s Round" in Five Crowns
+const rname = (g, i) => { const E = eng(g); return E.roundName ? E.roundName(i) : `${E.unit || 'Round'} ${i + 1}`; };
+const rshort = (g, i) => { const E = eng(g); return E.roundName ? E.roundName(i).replace(/ Round$/, '') : `${E.unit || 'Round'} ${i + 1}`; };
 const isFeat = tid => !!ENGINES[tid];
 
 /* ---------- game model ---------- */
@@ -1155,7 +1290,7 @@ function fmtStat(s){
 function save(){ RV++; indexTeams(); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 function load(){
   try{ const raw = localStorage.getItem(KEY); if(raw){ S = JSON.parse(raw); if(S && S.players){ migrate(); indexTeams(); return; } } }catch(e){}
-  S = seed(); save();
+  S = {players:[], games:[], customs:[], added:[], sample:false, v:3, settings:{...DEFAULT_SETTINGS}}; save();
 }
 const SKILL = {p0:1.12, p1:1.18, p2:0.92, p3:1.0, p4:1.05};
 const playedClassics = () => [...new Set(S.games.filter(g => !isFeat(g.tid)).map(g => g.tid))];
@@ -1173,6 +1308,18 @@ function migrate(){
   S.added = S.added || [];
   S.settings = {...DEFAULT_SETTINGS, ...(S.settings || {})};
   save();
+}
+function sampleOn(){
+  try{ localStorage.setItem('tally.real', JSON.stringify(S)); }catch(e){ return toast('Couldn’t set your games aside, so sample data stays off.'); }
+  const keep = S.settings; seed();
+  S.games = S.games.filter(g => isFeat(g.tid)); S.added = []; S.settings = keep; S.sampleMode = true; S.welcomed = true;
+  save(); ui.stack = []; ui.tab = 'games'; go('tab'); toast('Showing sample data');
+}
+function sampleOff(){
+  let real = null; try{ real = JSON.parse(localStorage.getItem('tally.real')); }catch(e){}
+  S = real && real.players ? real : {players:[], games:[], customs:[], added:[], sample:false, v:3, settings:S.settings, welcomed:true};
+  delete S.sampleMode; migrate(); save(); try{ localStorage.removeItem('tally.real'); }catch(e){}
+  ui.stack = []; ui.tab = 'games'; go('tab'); toast('Back to your games');
 }
 function seed(){
   const now = Date.now();
@@ -1353,12 +1500,15 @@ function roundsTable(g){
   const body = g.rounds.map((r,i) => {
     const vals = g.players.map(p => r.scores[p] || 0);
     const best = g.low ? Math.min(...vals) : Math.max(...vals);
-    return `<tr class="tap" data-a="editround:${g.id}:${i}"><th>${esc(unit)} ${i+1}</th>${g.players.map((p,j) => `<td class="${vals[j] === best && g.players.length > 1 && !E.disp ? 'hi' : ''}">${E.disp ? E.disp(vals[j], r, p) : fmt(vals[j])}${E.cell ? E.cell(r, p) : ''}</td>`).join('')}</tr>`;
+    return `<tr class="tap" data-a="editround:${g.id}:${i}"><th>${esc(rshort(g, i))}</th>${g.players.map((p,j) => `<td class="${vals[j] === best && g.players.length > 1 && !E.disp ? 'hi' : ''}">${markL(E, r, p)}${E.disp ? E.disp(vals[j], r, p) : fmt(vals[j])}${markR(E, r, p)}</td>`).join('')}</tr>`;
   }).join('');
   return `<div class="tbl-wrap"><table><thead><tr><th></th>${head}</tr></thead><tbody>${body}</tbody><tfoot><tr><th>${E.totalDisp ? 'Left' : 'Total'}</th>${g.players.map(p => `<td>${E.totalDisp ? E.totalDisp(g, p) : fmt(tot[p])}</td>`).join('')}</tr></tfoot></table></div>`;
 }
+// Small symbols (★ ● ✓) go before the score; longer notes (Wizard's bids) stay underneath
+const markL = (E, r, p) => { const c = E.cell ? E.cell(r, p) : ''; return /class="mk"/.test(c) ? c : ''; };
+const markR = (E, r, p) => { const c = E.cell ? E.cell(r, p) : ''; return /class="mk"/.test(c) ? '' : c; };
 function legend(g){
-  return `<p class="foot">Tap a ${(eng(g).unit || 'round').toLowerCase()} to edit it.</p>`;
+  return '';
 }
 
 function scorecard(g, editable, showNext = editable){
@@ -1405,14 +1555,14 @@ function viewGames(){
   if(active.length){
     h += `<h2 class="sh">In Progress</h2><div class="group">` + active.map(g => {
       const t = tmpl(g.tid), lead = standings(g)[0], E = eng(g);
-      const sub = hasPlay(g) ? `${E.unit || 'Round'} ${turnsOf(g)} \u00b7 ${esc(pname(lead.pid))} leads` : 'Ready to start';
+      const sub = hasPlay(g) ? `${E.unit || 'Round'} ${turnsOf(g)}` : 'Ready to start';
       return `<button class="row" data-a="push:play:${g.id}">${gicon(t)}<div class="grow"><div class="t1">${esc(t.name)}</div><div class="t2">${sub}</div></div>${avStack(g.players)}${ICON.chev}</button>`;
     }).join('') + `</div>`;
   }
   h += `<h2 class="sh">Featured</h2><div class="group">` + TEMPLATES.filter(t => t.feat).map(gameRow).join('') + `</div>`;
   const mine = S.added.map(id => allTemplates().find(t => t.id === id)).filter(Boolean);
-  if(mine.length) h += `<h2 class="sh">My Games</h2><div class="group">` + mine.map(gameRow).join('') + `</div>`;
-  h += `<div class="group" style="margin-top:${mine.length ? 12 : 26}px"><button class="row" data-a="push:library"><span class="gicon add">${ICON.plus}</span><div class="grow"><div class="t1 accent">Add More Games</div><div class="t2">Classics, and games made by other players</div></div>${ICON.chev}</button></div>`;
+
+
   return h;
 }
 
@@ -1421,9 +1571,9 @@ function viewPlay(id){
   const last = g.rounds[g.rounds.length - 1], end = endInfo(g), n = g.rounds.length;
   const goal = E.goal ? E.goal(g) : g.target != null ? (g.low ? `Game ends at ${g.target} · lowest score wins` : `First to ${g.target} wins`)
     : g.maxRounds ? `${g.maxRounds} rounds · ${g.low ? 'lowest' : 'highest'} total wins` : `${g.low ? 'Lowest' : 'Highest'} total wins`;
-  const eyebrow = g.card ? `${plural(turnsOf(g), 'box')} filled each · ${dur(mins(g))}` : !end && E.roundLabel && !g.quick ? E.roundLabel(g, n) : `${plural(n, unit.toLowerCase())} played · ${dur(mins(g))}`;
+  const eyebrow = g.card ? `${plural(turnsOf(g), 'box')} filled each · ${dur(mins(g))}` : !end && E.roundLabel && (!g.quick || E.noQuick || E.onlyQuick) ? E.roundLabel(g, n) : `${plural(n, unit.toLowerCase())} played · ${dur(mins(g))}`;
   let h = navbar(t.name, `<span class="nav-pair"><button class="nav-btn icon" data-a="rules:${g.tid}" aria-label="Rules">${ICON.book}</button><button class="nav-btn" data-a="finish:${g.id}" ${hasPlay(g) ? '' : 'disabled'}>Finish</button></span>`);
-  h += `<div class="play-head"><div class="eyebrow">${esc(eyebrow)}${g.quick && E.fields ? ' · Totals only' : ''}</div></div>`;
+  h += `<div class="play-head"><div class="eyebrow">${esc(eyebrow)}${g.quick && E.fields && !E.onlyQuick ? ' · Totals only' : ''}</div></div>`;
   if(end) h += `<div class="banner"><div class="grow"><b>${esc(end.msg)}</b> That ends the game.</div><button class="pill" data-a="finish:${g.id}">Finish</button></div>`;
   const dl = !end && !g.card ? dealerAt(g, n) : null;
   if(E.timer && !end) h += timerCard(g, E.timer, unit);
@@ -1431,18 +1581,24 @@ function viewPlay(id){
     const note = dealNote(g, n), nx = dealerAt(g, n + 1);
     h += `<div class="deal-card">${avatar(dl)}<div class="grow"><div class="t1"><b>${esc(pname(dl))}</b> deals</div><div class="t2">${esc([note, `Next: ${pname(nx)}`].filter(Boolean).join(' \u00b7 '))}</div></div><button class="pill ghost" data-a="dealer:${g.id}">Change</button></div>`;
   }
-  h += `<div class="group">` + st.map(r => {
+  // Something typed for this round and put aside (Wizard bids go in before the hand is played)
+  const pend = !end && g.pending && g.pending.n === n ? g.pending.d : null;
+  const bids = pend && (g.tid === 'wizard' || E.seq?.[0] === 'bid') && g.players.some(p => filled(pend[p]?.bid)) ? pend : null;
+  if(bids){ const tb = g.players.reduce((a, p) => a + num(bids[p]?.bid), 0), c = g.tid === 'wizard' ? n + 1 : null;
+    h += `<div class="bidline"><b>Bids are in</b><span>${c ? `${tb} bid for ${plural(c, 'trick')} · ${tb === c ? 'even' : tb > c ? `${tb - c} over` : `${c - tb} under`}` : `${tb} bid in total`}</span></div>`; }
+  h += `<div class="group board">` + st.map(r => {
     const d = last ? (last.scores[r.pid] || 0) : null; const good = d != null && (g.low ? d <= 0 : d > 0);
-    const sub = E.sub ? E.sub(g, r.pid, r.total) : g.card ? `${yCalc(g, r.pid).filled} of 13 boxes` : d == null ? 'No rounds yet' : `Last ${unit.toLowerCase()} <span class="delta ${d === 0 ? '' : good ? 'up' : 'down'}">${signed(d)}</span>`;
+    let sub = E.sub ? E.sub(g, r.pid, r.total) : g.card ? `${yCalc(g, r.pid).filled} of 13 boxes` : d == null ? 'No rounds yet' : `Last ${unit.toLowerCase()} <span class="delta ${d === 0 ? '' : good ? 'up' : 'down'}">${signed(d)}</span>`;
+    if(bids && filled(bids[r.pid]?.bid)) sub = `<span class="bidtag">Bid ${num(bids[r.pid].bid)}</span>${sub}`;
     const frac = E.progress ? E.progress(g, r.pid) : g.card ? yCalc(g, r.pid).filled / 13 : g.target != null ? r.total / g.target : null;
     const prog = frac != null ? `<div class="prog ${g.low && !E.progress ? 'low' : ''}"><i style="width:${(clamp(frac, 0, 1) * 100).toFixed(1)}%"></i></div>` : '';
-    return `<div class="score-row"><span class="place ${r.place === 1 && hasPlay(g) ? 'first' : ''}">${r.place}</span>${avatar(r.pid)}<div class="grow"><div class="t1">${esc(pname(r.pid))}${r.pid === dl ? '<span class="dbadge">Dealer</span>' : ''}</div><div class="t2">${TEAMS[r.pid] && TEAMS[r.pid].members.length > 2 ? esc(TEAMS[r.pid].members.map(m => pname(m).split(' ')[0]).join(', ')) + ' \u00b7 ' : ''}${sub}</div>${prog}</div><span class="total">${E.big ? E.big(g, r.pid) : fmt(r.total)}</span></div>`;
+    return `<div class="score-row" data-pid="${r.pid}"><span class="place ${r.place === 1 && hasPlay(g) ? 'first' : ''}">${r.place}</span>${avatar(r.pid)}<div class="grow"><div class="t1">${esc(pname(r.pid))}${r.pid === dl ? '<span class="dbadge">Dealer</span>' : ''}</div><div class="t2">${TEAMS[r.pid] && TEAMS[r.pid].members.length > 2 ? esc(TEAMS[r.pid].members.map(m => pname(m).split(' ')[0]).join(', ')) + ' \u00b7 ' : ''}${sub}</div>${prog}</div><span class="total" data-total="${r.total}">${E.big ? E.big(g, r.pid) : fmt(r.total)}</span></div>`;
   }).join('') + `</div>`;
   if(g.card){
-    h += `<h2 class="sh">Scorecard <small>Tap a box to score it</small></h2>${scorecard(g, true)}`;
+    h += `<h2 class="sh">Scorecard</h2>${scorecard(g, true)}`;
   } else {
     const full = g.maxRounds && n >= g.maxRounds;
-    h += `<div class="stackgap"><button class="btn primary" data-a="round:${g.id}" ${full || (end && E.end) ? 'disabled' : ''}>${ICON.plus}${esc(E.scoreLabel ? E.scoreLabel(g, n) : `Score ${unit} ${n + 1}`)}</button></div>`;
+    if(!(full || (end && E.end))) h += `<div class="cta"><button class="btn primary" data-a="round:${g.id}">${pend ? '' : ICON.plus}${esc(pend ? (bids && !g.players.some(p => filled(pend[p]?.tricks)) ? `Enter Tricks for ${rname(g, n)}` : `Continue ${rname(g, n)}`) : E.scoreLabel ? E.scoreLabel(g, n) : `Score ${rname(g, n)}`)}</button></div>`;
     if(n) h += `<h2 class="sh">${esc(E.units || unit + 's')} <button class="link-btn" data-a="undo:${g.id}">Undo last ${unit.toLowerCase()}</button></h2>${roundsTable(g)}${legend(g)}`;
   }
   h += `<div class="stackgap"><button class="btn danger" style="background:var(--card)" data-a="discard:${g.id}">Discard Game</button></div>`;
@@ -1455,7 +1611,7 @@ function viewGame(id){
   let h = navbar(t.name, `<button class="nav-btn icon" data-a="rules:${g.tid}" aria-label="Rules">${ICON.book}</button>`);
   h += `<div class="hero">${gicon(t,'lg')}<h2>${esc(t.name)}</h2><p>${d.toLocaleDateString(undefined,{weekday:'long', month:'long', day:'numeric'})} · ${dur(mins(g))}${g.card ? '' : ' · ' + plural(g.rounds.length, (E.unit || 'round').toLowerCase())}</p></div>`;
   h += `<div class="group">` + st.map(r => `<button class="row" data-a="push:player:${r.pid}" ${player(r.pid) ? '' : 'disabled'}>${avatar(r.pid)}<div class="grow"><div class="t1">${esc(pname(r.pid))}</div>${E.sub ? `<div class="t2">${E.sub(g, r.pid, r.total)}</div>` : ''}</div><span class="badge ${r.place === 1 ? 'win' : ''}">${ordinal(r.place)}</span><span class="meta" style="min-width:3ch;text-align:right">${fmt(r.total)}</span></button>`).join('') + `</div>`;
-  h += g.card ? `<h2 class="sh">Scorecard <small>Tap a box to change it</small></h2>${scorecard(g, true, false)}` : `<h2 class="sh">${esc(E.units || (E.unit || 'Round') + 's')}</h2>${roundsTable(g)}${legend(g)}`;
+  h += g.card ? `<h2 class="sh">Scorecard</h2>${scorecard(g, true, false)}` : `<h2 class="sh">${esc(E.units || (E.unit || 'Round') + 's')}</h2>${roundsTable(g)}${legend(g)}`;
   h += `<div class="stackgap"><button class="btn primary" data-a="rematch:${g.id}">Play Again</button>${replayable(g) ? `<button class="btn secondary" data-a="replay:${g.id}">${ICON.play}Watch Replay</button>` : ''}<button class="btn danger" style="background:var(--card)" data-a="delgame:${g.id}">Delete Game</button></div>`;
   return h;
 }
@@ -1466,8 +1622,8 @@ function viewPlayers(){
   const RT = ratings();
   const rows = S.players.map(p => ({p, s:playerStats(p.id), r:RT.r[p.id]})).sort((a,b) => (b.r ?? -1) - (a.r ?? -1) || a.p.name.localeCompare(b.p.name));
   h += `<div class="group" style="margin-top:12px">` + rows.map(({p,s,r}) => { const hh = RT.hist[p.id], tr = r != null ? tierOf(r) : null;
-    return `<button class="row" data-a="push:player:${p.id}">${avatar(p.id)}<div class="grow"><div class="t1">${esc(p.name)}${p.id === meId() ? '<span class="you">You</span>' : ''}</div><div class="t2">${s.played ? `${s.played} games \u00b7 ${Math.round(s.pct*100)}% won${s.cur > 1 ? ` \u00b7 ${s.cur} in a row` : ''}` : 'No games yet'}</div></div>${r != null ? `<span class="rate-mini"><b>${rnum(r)}</b><span style="color:${tr[2]}">${RT.games[p.id] < PROV ? 'Provisional' : tr[1]}</span></span>` : ''}${ICON.chev}</button>`; }).join('') + `</div>`;
-  h += `<p class="foot">Players are ranked by <button class="inline-link" style="font-size:13px;padding:0" data-a="rateinfo">skill rating</button>.${S.sample ? ' These are sample players; erase them in Settings.' : ''}</p>`;
+    return `<button class="row" data-a="push:player:${p.id}">${avatar(p.id)}<div class="grow"><div class="t1">${esc(p.name)}${p.id === meId() ? '<span class="you">You</span>' : ''}</div><div class="t2">${s.played ? `${plural(s.played, 'game')} \u00b7 ${Math.round(s.pct*100)}% won${s.cur > 1 ? ` \u00b7 ${s.cur} in a row` : ''}` : 'No games yet'}</div></div>${r != null ? `<span class="rate-mini"><b>${rnum(r)}</b><span style="color:${tr[2]}">${RT.games[p.id] < PROV ? 'Provisional' : tr[1]}</span></span>` : ''}${ICON.chev}</button>`; }).join('') + `</div>`;
+
   return h;
 }
 
@@ -1483,10 +1639,10 @@ function viewPlayer(pid){
     <div class="tile"><div class="v">${Math.round(s.pct*100)}<small>%</small></div><div class="k">Win rate</div></div>
     <div class="tile"><div class="v">${s.avgPlace.toFixed(1)}</div><div class="k">Average finish</div></div>
     <div class="tile"><div class="v">${s.bestStreak}</div><div class="k">Best win streak${s.cur ? ` · now ${s.cur}` : ''}</div></div></div>`;
-  h += `<div class="card" style="margin-top:10px"><div class="card-h"><b>Recent form</b><span>Last ${Math.min(10, s.results.length)} games · gold = win</span></div>${sparkline(s.results)}</div>`;
-  h += `<h2 class="sh">By Game <small>Tap for game stats</small></h2><div class="group">` + Object.entries(s.byT).sort((a,b) => b[1].played - a[1].played).map(([tid,b]) => `<button class="row" data-a="push:pgame:${pid}:${tid}">${gicon(tmpl(tid))}<div class="grow"><div class="t1">${esc(tmpl(tid).name)}</div><div class="t2">${b.played} played · ${b.wins} won · ${Math.round(b.wins/b.played*100)}%</div></div>${ratings(tid).r[pid] != null ? `<span class="meta"><b style="color:var(--label)">${rnum(ratings(tid).r[pid])}</b></span>` : ''}${ICON.chev}</button>`).join('') + `</div>`;
+  h += `<div class="card" style="margin-top:10px"><div class="card-h"><b>Recent form</b><span>Last ${Math.min(10, s.results.length)} games</span></div>${sparkline(s.results)}</div>`;
+  h += `<h2 class="sh">By Game</h2><div class="group">` + Object.entries(s.byT).sort((a,b) => b[1].played - a[1].played).map(([tid,b]) => `<button class="row" data-a="push:pgame:${pid}:${tid}">${gicon(tmpl(tid))}<div class="grow"><div class="t1">${esc(tmpl(tid).name)}</div><div class="t2">${b.played} played · ${b.wins} won · ${Math.round(b.wins/b.played*100)}%</div></div>${ratings(tid).r[pid] != null ? `<span class="meta"><b style="color:var(--label)">${rnum(ratings(tid).r[pid])}</b></span>` : ''}${ICON.chev}</button>`).join('') + `</div>`;
   const rv = rivals(pid);
-  if(rv.length) h += `<h2 class="sh">Head to Head <small>finished ahead–behind</small></h2><div class="group">` + rv.map(r => `<button class="row" data-a="push:player:${r.pid}">${avatar(r.pid)}<div class="grow"><div class="t1">vs ${esc(pname(r.pid))}</div><div class="t2">${plural(r.n, 'game')} together</div></div><span class="meta" style="color:${r.ahead > r.behind ? 'var(--green)' : r.ahead < r.behind ? 'var(--red)' : 'var(--label2)'};font-weight:600">${r.ahead}–${r.behind}</span>${ICON.chev}</button>`).join('') + `</div>`;
+  if(rv.length) h += `<h2 class="sh">Head to Head</h2><div class="group">` + rv.map(r => `<button class="row" data-a="push:player:${r.pid}">${avatar(r.pid)}<div class="grow"><div class="t1">vs ${esc(pname(r.pid))}</div><div class="t2">${plural(r.n, 'game')} together</div></div><span class="meta" style="color:${r.ahead > r.behind ? 'var(--green)' : r.ahead < r.behind ? 'var(--red)' : 'var(--label2)'};font-weight:600">${r.ahead}–${r.behind}</span>${ICON.chev}</button>`).join('') + `</div>`;
   h += `<h2 class="sh">Recent Games</h2><div class="group">` + s.results.slice(0,6).map(r => `<button class="row" data-a="push:game:${r.g.id}">${gicon(tmpl(r.g.tid))}<div class="grow"><div class="t1">${esc(tmpl(r.g.tid).name)}</div><div class="t2">${rel(r.g.ended)} · scored ${fmt(r.total)}</div></div><span class="badge ${r.won ? 'win' : ''}">${ordinal(r.place)} of ${r.n}</span>${ICON.chev}</button>`).join('') + `</div>`;
   return h + delBtn(pid);
 }
@@ -1510,7 +1666,7 @@ function insights(tid, gs){
   const rows = S.players.map(p => ({p, st:E.stats(p.id, gs.filter(g => inGame(g, p.id)))})).filter(x => x.st);
   if(!rows.length) return '';
   const labels = rows[0].st;
-  let h = `<h2 class="sh">${esc(tmpl(tid).name)} Insights <small>gold = best</small></h2><div class="tbl-wrap"><table class="ins"><thead><tr><th></th>${rows.map(r => `<th>${avatar(r.p.id,'sm')}${esc(r.p.name)}</th>`).join('')}</tr></thead><tbody>`;
+  let h = `<h2 class="sh">${esc(tmpl(tid).name)} Insights</h2><div class="tbl-wrap"><table class="ins"><thead><tr><th></th>${rows.map(r => `<th>${avatar(r.p.id,'sm')}${esc(r.p.name)}</th>`).join('')}</tr></thead><tbody>`;
   labels.forEach((L, i) => {
     const vals = rows.map(r => r.st[i]);
     const nums = vals.map(v => typeof v.v === 'number' ? v.v : null).filter(v => v != null);
@@ -1522,7 +1678,7 @@ function insights(tid, gs){
 
 function viewStats(){
   let h = `<header class="lt"><h1>Statistics</h1></header>`;
-  const playedT = allTemplates().filter(t => S.games.some(g => g.status === 'done' && g.tid === t.id));
+  const playedT = TEMPLATES.filter(t => t.feat && S.games.some(g => g.status === 'done' && g.tid === t.id));
   if(ui.statFilter !== 'all' && !playedT.some(t => t.id === ui.statFilter)) ui.statFilter = 'all';
   const f = ui.statFilter, gs = doneGames(f);
   h += `<div class="chips" role="tablist"><button class="chip ${f === 'all' ? 'on' : ''}" data-a="filter:all">All Games</button>${playedT.map(t => `<button class="chip ${f === t.id ? 'on' : ''}" data-a="filter:${t.id}">${esc(t.name)}</button>`).join('')}</div>`;
@@ -1535,9 +1691,9 @@ function viewStats(){
   if(byRate){
     const lr = lb.slice().sort((a,b) => (RT.r[b.p.id] ?? 0) - (RT.r[a.p.id] ?? 0));
     h += `<h2 class="sh">Leaderboard <span class="mini-seg">${seg([['rating','Rating'],['wins','Wins']], 'rating', 'lbsort')}</span></h2><div class="group" style="--inset:100px">` + lr.map(({p,s},i) => { const r = RT.r[p.id], tr = tierOf(r ?? RATE0), hh = RT.hist[p.id] || [], last = hh[hh.length - 1];
-      return `<button class="row" data-a="${f === 'all' ? `push:player:${p.id}` : `push:pgame:${p.id}:${f}`}"><span class="rank ${i === 0 ? 'r1' : ''}">${i+1}</span>${avatar(p.id)}<div class="grow"><div class="t1">${esc(p.name)}</div><div class="t2"><span style="color:${tr[2]};font-weight:600">${RT.games[p.id] < PROV ? 'Provisional' : tr[1]}</span> \u00b7 ${s.wins} wins \u00b7 ${s.played} played</div></div><div class="rate-mini"><b>${r != null ? rnum(r) : '\u2014'}</b>${last ? rdelta(last.d) : ''}</div></button>`; }).join('') + `</div>`;
+      return `<button class="row" data-a="${f === 'all' ? `push:player:${p.id}` : `push:pgame:${p.id}:${f}`}"><span class="rank ${i === 0 ? 'r1' : ''}">${i+1}</span>${avatar(p.id)}<div class="grow"><div class="t1">${esc(p.name)}</div><div class="t2"><span style="color:${tr[2]};font-weight:600">${RT.games[p.id] < PROV ? 'Provisional' : tr[1]}</span> \u00b7 ${plural(s.wins, 'win')} \u00b7 ${s.played} played</div></div><div class="rate-mini"><b>${r != null ? rnum(r) : '\u2014'}</b>${last ? rdelta(last.d) : ''}</div></button>`; }).join('') + `</div>`;
   } else
-  h += `<h2 class="sh">Leaderboard <span class="mini-seg">${seg([['rating','Rating'],['wins','Wins']], 'wins', 'lbsort')}</span></h2><div class="group" style="--inset:100px">` + lb.map(({p,s},i) => `<button class="row" data-a="${f === 'all' ? `push:player:${p.id}` : `push:pgame:${p.id}:${f}`}"><span class="rank ${i === 0 ? 'r1' : ''}">${i+1}</span>${avatar(p.id)}<div class="grow"><div class="t1">${esc(p.name)}</div><div class="t2">${s.wins} wins · ${s.played} played · avg ${ordinal(Math.round(s.avgPlace))}</div></div><div class="pct"><b>${Math.round(s.pct*100)}%</b><div class="prog"><i style="width:${(s.pct*100).toFixed(1)}%"></i></div></div></button>`).join('') + `</div>`;
+  h += `<h2 class="sh">Leaderboard <span class="mini-seg">${seg([['rating','Rating'],['wins','Wins']], 'wins', 'lbsort')}</span></h2><div class="group" style="--inset:100px">` + lb.map(({p,s},i) => `<button class="row" data-a="${f === 'all' ? `push:player:${p.id}` : `push:pgame:${p.id}:${f}`}"><span class="rank ${i === 0 ? 'r1' : ''}">${i+1}</span>${avatar(p.id)}<div class="grow"><div class="t1">${esc(p.name)}</div><div class="t2">${plural(s.wins, 'win')} · ${s.played} played · avg ${ordinal(Math.round(s.avgPlace))}</div></div><div class="pct"><b>${Math.round(s.pct*100)}%</b><div class="prog"><i style="width:${(s.pct*100).toFixed(1)}%"></i></div></div></button>`).join('') + `</div>`;
 
   if(f !== 'all') h += insights(f, gs);
 
@@ -1593,26 +1749,139 @@ function render(){
   const html = !top ? (ui.tab === 'players' ? viewPlayers() : ui.tab === 'stats' ? viewStats() : ui.tab === 'settings' ? viewSettings() : viewGames())
     : top.type === 'create' ? viewCreate() : top.type === 'library' ? viewLibrary() : top.type === 'rules' ? navbar(tmpl(top.id).name) + rulesBody(tmpl(top.id))
     : top.type === 'player' ? viewPlayer(top.id) : top.type === 'pgame' ? viewPGame(top.id, top.tid) : top.type === 'play' ? viewPlay(top.id) : viewGame(top.id);
-  $('#view').innerHTML = html;
+  $('#view').innerHTML = (S.sampleMode ? `<button class="sample-bar" data-a="sampleOff"><b>Sample data</b><span>Tap to go back to your games</span></button>` : '') + html;
   document.querySelectorAll('.tab').forEach(b => { b.classList.toggle('on', b.dataset.tab === ui.tab); b.setAttribute('aria-current', b.dataset.tab === ui.tab ? 'page' : 'false'); });
   syncWake();
 }
-const go = () => { render(); window.scrollTo(0,0); };
+// Screens slide: forward when pushing, back when popping, a quick fade between tabs
+const go = (dir) => {
+  render(); window.scrollTo(0, 0);
+  const v = $('#view'); v.classList.remove('v-push', 'v-pop', 'v-tab', 'swiping', 'swipe-snap'); v.style.transform = ''; v.style.opacity = '';
+  if(dir && !reduceMotion()){ void v.offsetWidth; v.classList.add('v-' + dir); }
+  syncMinibar();
+};
+$('#view').addEventListener('animationend', e => { if(e.target.id === 'view') e.target.classList.remove('v-push', 'v-pop', 'v-tab'); });
 
+
+/* ---------- app feel ---------- */
+// Scores glide to their new places and count up after a round is saved
+function animateBoard(fn){
+  const snap = {}; document.querySelectorAll('.board .score-row').forEach(r => { const t = r.querySelector('.total'); snap[r.dataset.pid] = {y:r.getBoundingClientRect().top, v:Number(t?.dataset.total)}; });
+  fn();
+  if(reduceMotion() || !Object.keys(snap).length) return;
+  document.querySelectorAll('.board .score-row').forEach(r => {
+    const o = snap[r.dataset.pid]; if(!o) return;
+    const dy = o.y - r.getBoundingClientRect().top, t = r.querySelector('.total'), to = Number(t?.dataset.total);
+    if(Math.abs(dy) > 1){ r.style.transform = `translateY(${dy}px)`; r.style.position = 'relative'; r.style.zIndex = dy > 0 ? 2 : 1;
+      requestAnimationFrame(() => requestAnimationFrame(() => { r.style.transition = 'transform .6s cubic-bezier(.2,.85,.25,1) .12s'; r.style.transform = '';
+        setTimeout(() => { r.style.transition = ''; r.style.zIndex = ''; }, 800); })); }
+    if(t && Number.isFinite(o.v) && Number.isFinite(to) && o.v !== to && /^[−\-]?\d+$/.test(t.textContent.trim())){
+      r.classList.add('bump'); setTimeout(() => r.classList.remove('bump'), 950);
+      const t0 = performance.now() + 120, D = 650;
+      const step = now => { const k = Math.min(1, Math.max(0, (now - t0) / D)), e = 1 - Math.pow(1 - k, 3); t.textContent = fmt(Math.round(o.v + (to - o.v) * e)); if(k < 1) requestAnimationFrame(step); };
+      t.textContent = fmt(o.v); requestAnimationFrame(step);
+    }
+  });
+}
+// Large titles hand over to a small one in the bar as they scroll away
+function syncMinibar(){
+  const mb = $('#minibar'); if(!mb) return;
+  const h1 = !ui.stack.length && document.querySelector('#view .lt h1');
+  const on = !!h1 && h1.getBoundingClientRect().bottom < (parseFloat(getComputedStyle(document.body, '::before').height) || 0) + 30;
+  if(h1 && mb.textContent !== h1.textContent) mb.textContent = h1.textContent;
+  mb.classList.toggle('on', on);
+}
+let mbRaf = 0; window.addEventListener('scroll', () => { if(!mbRaf) mbRaf = requestAnimationFrame(() => { mbRaf = 0; syncMinibar(); }); }, {passive:true});
+// No pinch or double-tap zoom: this is an app, not a web page
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('touchmove', e => { if(e.scale != null && e.scale !== 1) e.preventDefault(); }, {passive:false});
+document.addEventListener('dblclick', e => { if(!e.target.closest('input, textarea')) e.preventDefault(); });
+document.addEventListener('touchstart', () => {}, {passive:true}); // lets :active press states show on iPhone
+// Touches on the dimmed backdrop never scroll the page underneath
+document.querySelector('#sheetWrap .scrim').addEventListener('touchmove', e => e.preventDefault(), {passive:false});
+// Swipe from the left edge to go back
+(() => {
+  let x0 = null, y0 = 0, dx = 0, t0 = 0, on = false;
+  const v = $('#view'), blocked = () => !ui.stack.length || !$('#sheetWrap').hidden || !$('#replay').hidden || !$('#welcome').hidden;
+  document.addEventListener('touchstart', e => { const t = e.touches[0]; if(e.touches.length !== 1 || t.clientX > 28 || blocked()){ x0 = null; return; } x0 = t.clientX; y0 = t.clientY; dx = 0; t0 = Date.now(); on = false; }, {passive:true});
+  document.addEventListener('touchmove', e => {
+    if(x0 == null) return; const t = e.touches[0], mx = t.clientX - x0, my = Math.abs(t.clientY - y0);
+    if(!on){ if(mx > 10 && mx > my * 1.4){ on = true; v.classList.add('swiping'); } else if(my > 10){ x0 = null; return; } else return; }
+    dx = Math.max(0, mx); if(e.cancelable) e.preventDefault();
+    v.style.transform = `translateX(${dx}px)`; v.style.opacity = String(1 - Math.min(.35, dx / window.innerWidth * .5));
+  }, {passive:false});
+  const end = () => {
+    if(x0 == null) return; x0 = null; if(!on) return; on = false;
+    const w = window.innerWidth, back = dx > w * .33 || (dx > 50 && dx / Math.max(1, Date.now() - t0) > .45);
+    v.classList.remove('swiping'); v.classList.add('swipe-snap');
+    if(back){ v.style.transform = `translateX(${w}px)`; v.style.opacity = '0'; buzz(8);
+      setTimeout(() => { ui.stack.pop(); go(); v.classList.remove('swipe-snap'); if(!reduceMotion()){ v.classList.add('v-tab'); } }, 230); }
+    else { v.style.transform = ''; v.style.opacity = ''; setTimeout(() => v.classList.remove('swipe-snap'), 300); }
+  };
+  document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+})();
 /* ---------- sheets ---------- */
 let sheetTimer;
 function openSheet(html){
-  clearTimeout(sheetTimer);
+  clearTimeout(sheetTimer); ui.sheetBack = null;
   $('#sheet').innerHTML = `<div class="grabber"></div>` + html;
-  const w = $('#sheetWrap'); w.hidden = false; $('#sheet').scrollTop = 0;
+  const w = $('#sheetWrap'); w.hidden = false; $('#sheet').scrollTop = 0; document.body.classList.add('sheet-open');
   requestAnimationFrame(() => requestAnimationFrame(() => w.classList.add('open')));
 }
 function redrawSheet(html){ const st = $('#sheet').scrollTop; $('#sheet').innerHTML = `<div class="grabber"></div>` + html; $('#sheet').scrollTop = st; }
 function closeSheet(){
+  // Forget any "Back" target: swiping a later sheet down must close it, never reopen an old one
+  ui.sheetBack = null;
+  if(ui.roundOpen) stashRound();
+  ui.kp = null; document.body.classList.remove('sheet-open');
   const w = $('#sheetWrap'); w.classList.remove('open');
   sheetTimer = setTimeout(() => { w.hidden = true; $('#sheet').innerHTML = ''; }, 320);
 }
-const sheetHead = (title, right, rightDisabled, rightA) => `<div class="sheet-h"><div class="l"><button data-a="closeSheet">Cancel</button></div><b>${esc(title)}</b><div class="r">${right ? `<button data-a="${rightA}" ${rightDisabled ? 'disabled' : ''} id="sheetAction">${right}</button>` : ''}</div></div>`;
+/* Drag a sheet down to go back to the screen underneath, like on iPhone.
+   Works from the handle and header, or anywhere once the sheet is scrolled to the top. */
+(() => {
+  const sh = $('#sheet'), scrim = document.querySelector('#sheetWrap .scrim');
+  let y0 = null, x0 = 0, dy = 0, t0 = 0, drag = false, handle = false;
+  const pt = e => e.touches ? e.touches[0] : e;
+  function start(e){
+    if($('#sheetWrap').hidden || (e.button != null && e.button !== 0)) return;
+    handle = !!e.target.closest('.grabber, .sheet-h');
+    if(!e.touches && !handle) return;
+    if(!handle && e.target.closest('input, textarea, .kpad')) return;
+    y0 = pt(e).clientY; x0 = pt(e).clientX; dy = 0; t0 = Date.now(); drag = false;
+  }
+  function move(e){
+    if(y0 == null) return;
+    const d = pt(e).clientY - y0, dx = Math.abs(pt(e).clientX - x0);
+    if(!drag){
+      if(d > 6 && d > dx && (handle || sh.scrollTop <= 0)){ drag = true; sh.style.transition = 'none'; if(scrim) scrim.style.transition = 'none'; }
+      else if(Math.abs(d) > 6 || dx > 6){ y0 = null; return; }
+      else return;
+    }
+    dy = Math.max(0, d);
+    if(e.cancelable) e.preventDefault();
+    sh.style.transform = `translateY(${dy}px)`;
+    if(scrim) scrim.style.opacity = String(Math.max(0, 1 - dy / (sh.offsetHeight || 600)));
+  }
+  function end(){
+    if(y0 == null) return; y0 = null;
+    if(!drag) return; drag = false;
+    const fast = dy / Math.max(1, Date.now() - t0) > .5, go = dy > Math.min(140, sh.offsetHeight * .3) || (fast && dy > 40);
+    sh.style.transition = ''; sh.style.transform = ''; if(scrim){ scrim.style.transition = ''; scrim.style.opacity = ''; }
+    // Swallow the click that some browsers send after a drag
+    const block = ev => { ev.stopPropagation(); ev.preventDefault(); }; document.addEventListener('click', block, true); setTimeout(() => document.removeEventListener('click', block, true), 0);
+    if(!go) return;
+    if(ui.sheetBack){ const fn = ui.sheetBack; ui.sheetBack = null; fn(); } else closeSheet();
+    buzz(8);
+  }
+  sh.addEventListener('touchstart', start, {passive:true});
+  sh.addEventListener('touchmove', move, {passive:false});
+  sh.addEventListener('touchend', end); sh.addEventListener('touchcancel', end);
+  sh.addEventListener('mousedown', start);
+  document.addEventListener('mousemove', e => { if(y0 != null) move(e); });
+  document.addEventListener('mouseup', end);
+})();
+const sheetHead = (title, right, rightDisabled, rightA, left = 'Cancel') => `<div class="sheet-h"><div class="l"><button data-a="closeSheet">${left}</button></div><b>${esc(title)}</b><div class="r">${right ? `<button data-a="${rightA}" ${rightDisabled ? 'disabled' : ''} id="sheetAction">${right}</button>` : ''}</div></div>`;
 const seg = (opts, cur, a) => `<div class="seg" role="radiogroup">${opts.map(([v,l]) => `<button role="radio" aria-checked="${v === cur}" class="${v === cur ? 'on' : ''}" data-a="${a}:${v}">${l}</button>`).join('')}</div>`;
 
 function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2400); }
@@ -1638,7 +1907,7 @@ function setupHtml(){
   let h = sheetHead('New Game', 'Start', !ready, 'startGame');
   h += isNew ? `<div class="hero" style="padding-top:8px"><span class="gicon lg add">${ICON.plus}</span></div><div class="group plain"><div class="row"><input class="field" type="text" id="setName" placeholder="Game name, e.g. Crib" value="${esc(u.name)}" autocomplete="off"></div></div>`
              : `<div class="hero" style="padding-top:8px">${gicon(t,'lg')}<h2>${esc(t.name)}</h2><div class="hero-links"><button class="inline-link" data-a="rules:${t.id}:setup">${ICON.book}Read the rules</button>${isOwn(t) ? `<button class="inline-link" data-a="editgame:${t.id}">Edit game</button>` : ''}</div></div>`;
-  if(E){
+  if(E && !E.noQuick && !E.onlyQuick){
     h += `<div class="seg-wrap"><span class="lbl">Scoring</span>${seg([['detail','Detailed'],['quick','Totals only']], u.quick ? 'quick' : 'detail', 'squick')}</div>`;
   }
   if(u.tid === 'sushi'){
@@ -1694,7 +1963,7 @@ function startGame(fromGame){
       S.customs.push(c); tid = c.id;
     }
     const t = tmpl(tid);
-    g = newGame(tid, u.picks, {target: (t.target != null || tid.startsWith('c_')) ? target : null, low:u.low, quick:isFeat(tid) && u.quick, menu: tid === 'sushi' && u.version === 'party' ? u.menu : null, dealer:u.deal && tid !== 'yahtzee' && !t.teams ? Math.max(0, u.picks.indexOf(u.first || u.picks[0])) : null,
+    g = newGame(tid, u.picks, {target: (t.target != null || tid.startsWith('c_')) ? target : null, low:u.low, quick:isFeat(tid) && (engOf(tid).onlyQuick || (u.quick && !engOf(tid).noQuick)), menu: tid === 'sushi' && u.version === 'party' ? u.menu : null, dealer:u.deal && tid !== 'yahtzee' && !t.teams ? Math.max(0, u.picks.indexOf(u.first || u.picks[0])) : null,
       teams:t.teams ? Array.from({length:u.teamN || 2}, (_, i) => u.picks.filter(p => u.team[p] === i)) : null});
     closeSheet();
   }
@@ -1709,7 +1978,7 @@ const quickFor = E => [{k:'pts', type:'num', label:E.ptsWord || 'Points'}];
 const realG = () => S.games.find(x => x.id === ui.round.gid);
 // The game as it stood just before the round being entered or edited
 const RG = () => { const g = realG(); return ui.round.idx == null ? g : Object.assign({}, g, {rounds:g.rounds.slice(0, ui.round.idx)}); };
-const roundMode = g => (ui.round && ui.round.mode) || ((eng(g).fields && !g.quick) ? 'detail' : 'quick');
+const roundMode = g => eng(g).onlyQuick ? 'quick' : (ui.round && ui.round.mode) || ((eng(g).fields && !g.quick) ? 'detail' : 'quick');
 function fieldsFor(g, pid, mode){
   const E = eng(g), i = g.rounds.length;
   if(mode === 'detail') return E.fields.call(E, g, pid, i);
@@ -1719,13 +1988,21 @@ function computeRound(g, mode){
   const E = eng(g), i = g.rounds.length;
   return E.compute ? E.compute.call(E, g, ui.draft, i, mode) : quickCompute(g, ui.draft);
 }
+// What a number cell shows: an empty points box shows a faint 0
+const cellText = (f, v) => f.type === 'num' ? (v == null || v === '' || v === '-' ? `<span class="ph">${v === '-' ? '−' : '0'}</span>` : esc(String(v).replace('-', '−'))) : String(num(v)).replace('-', '−');
 function fieldHtml(f, pid){
   const d = ui.draft[pid], v = d[f.k], id = `f_${pid}_${f.k}`, sub = '';
   const w = f.w ? ' ' + f.w : '';
   if(f.type === 'tog') return `<button type="button" class="frow tog${w}" data-a="tg:${pid}:${f.k}" aria-pressed="${!!v}"><div class="fl"><div>${esc(f.label)}</div>${sub}</div><span class="check ${v ? 'on' : ''}">${v ? '✓' : ''}</span></button>`;
-  if(f.type === 'num') return `<div class="frow${w}"><div class="fl"><label for="${id}">${esc(f.label)}</label>${sub}</div><button type="button" class="sign" data-a="neg:${pid}:${f.k}" aria-label="Make negative">±</button><input class="num-in" type="text" inputmode="numeric" id="${id}" data-p="${pid}" data-k="${f.k}" value="${esc(v ?? '')}" placeholder="0" autocomplete="off"></div>`;
-  return `<div class="frow${w}"><div class="fl"><label for="${id}">${esc(f.label)}</label>${sub}</div><div class="stepper"><button type="button" data-a="st:${pid}:${f.k}:-1" aria-label="Less">−</button><input type="text" inputmode="numeric" id="${id}" data-p="${pid}" data-k="${f.k}" value="${num(v)}" autocomplete="off"><button type="button" data-a="st:${pid}:${f.k}:1" aria-label="More">+</button></div></div>`;
+  const on = ui.kp && ui.kp.p === pid && ui.kp.k === f.k ? ' on' : '';
+  const lab = `${esc(pname(pid))}, ${esc(f.label)}`;
+  if(f.type === 'num') return `<div class="frow${w}"><div class="fl"><div>${esc(f.label)}</div>${sub}</div><button type="button" class="kcell num-in${on}" id="${id}" data-kc="${pid}:${f.k}" aria-label="${lab}">${cellText(f, v)}</button></div>`;
+  return `<div class="frow${w}"><div class="fl"><div>${esc(f.label)}</div>${sub}</div><div class="stepper"><button type="button" data-a="st:${pid}:${f.k}:-1" aria-label="Less">−</button><button type="button" class="kcell${on}" id="${id}" data-kc="${pid}:${f.k}" aria-label="${lab}">${cellText(f, v)}</button><button type="button" data-a="st:${pid}:${f.k}:1" aria-label="More">+</button></div></div>`;
 }
+// Only games that can score below zero in a round get the \u00b1 button
+// (the phone's number pad has no minus key)
+const NEG_GAMES = ['blitz','wizard','sushi'];
+function canNeg(){ const g = ui.round && S.games.find(x => x.id === ui.round.gid); if(!g) return false; const E = eng(g); return NEG_GAMES.includes(g.tid) || (!!E.custom && ['points','sheet'].includes(E.kind)); }
 function pcard(g, pid, mode){
   const F = fieldsFor(g, pid, mode);
   if(!F.length) return `<div class="group pcard out"><div class="row">${avatar(pid)}<div class="grow"><div class="t1">${esc(pname(pid))}</div><div class="t2">${esc(eng(g).outMsg ? eng(g).outMsg(g, pid) : 'Out')}</div></div><span class="badge">Out</span></div></div>`;
@@ -1735,7 +2012,7 @@ function pcard(g, pid, mode){
 function draftFrom(g, r){
   const D = {};
   g.players.forEach(p => {
-    if(r.raw && r.raw[p]){ D[p] = JSON.parse(JSON.stringify(r.raw[p])); return; }
+    if(r.raw && r.raw[p]){ D[p] = JSON.parse(JSON.stringify(r.raw[p])); if(eng(g).onlyQuick && D[p].pts == null) D[p].pts = String(r.scores[p] ?? 0); return; }
     const d = (r.detail && r.detail[p]) || {}, s = r.scores[p] ?? 0;
     if(g.tid === 'sushi' && !r.q && d.counts) D[p] = {...d.counts};
     else if(g.tid === 'qwirkle' && !r.q && r.detail) D[p] = {...d};
@@ -1747,15 +2024,24 @@ function openRound(gid, idx){
   const g = S.games.find(x => x.id === gid), E = eng(g), editing = idx != null && g.rounds[idx];
   const r = editing ? g.rounds[idx] : null;
   const mode = !E.fields ? 'quick' : editing ? (r.q || !r.detail ? 'quick' : 'detail') : (g.quick ? 'quick' : 'detail');
-  ui.round = {gid, idx:editing ? idx : null, mode};
-  if(editing) ui.draft = draftFrom(g, r); else { ui.draft = {}; g.players.forEach(p => ui.draft[p] = {}); }
-  ui.dtab = g.players[0];
+  // A new round picks up anything typed earlier and put aside (Wizard bids before the hand is played)
+  const pend = !editing && g.pending && g.pending.n === g.rounds.length && g.players.every(p => g.pending.d[p]) ? g.pending : null;
+  if(g.pending && !pend && !editing){ delete g.pending; save(); }
+  ui.round = {gid, idx:editing ? idx : null, mode:pend && E.fields && !E.noQuick ? pend.m : mode};
+  if(editing) ui.draft = draftFrom(g, r); else if(pend) ui.draft = JSON.parse(JSON.stringify(pend.d)); else { ui.draft = {}; g.players.forEach(p => ui.draft[p] = {}); }
+  ui.roundOpen = true; ui.kp = null;
+  // Go straight to the first box that still needs a number
+  const first = editing || E.entry === 'tap' || E.noAutoPad ? null : kpCells().find(c => !kpSkip(c) && !filled(ui.draft[c.p][c.k]));
+  ui.dtab = first ? first.p : g.players[0];
+  if(first) ui.kp = {p:first.p, k:first.k, fresh:true};
   openSheet(roundHtml()); syncRound();
+  if(first) setTimeout(() => kpScroll(false), 360);
 }
+const filled = v => v !== undefined && v !== '' && v !== '-' && v !== null;
 function roundHtml(){
   const g = RG(), E = eng(g), i = g.rounds.length, mode = roundMode(g), t = tmpl(g.tid), editing = ui.round.idx != null;
-  let h = sheetHead(`${editing ? 'Edit ' : ''}${E.unit || 'Round'} ${i + 1}`, 'Save', false, 'saveRound');
-  h += `<div class="sheet-tools">${E.fields && !E.noQuick ? seg([['detail','Detailed'],['quick','Totals only']], mode, 'rmode') : '<span></span>'}<button class="tool-btn" data-a="rules:${g.tid}:round" aria-label="Rules">${ICON.book}</button></div>`;
+  let h = sheetHead(`${editing ? 'Edit ' : ''}${rname(g, i)}`, 'Save', false, 'saveRound', editing ? 'Cancel' : 'Close');
+  h += `<div class="sheet-tools">${E.fields && !E.noQuick && !E.onlyQuick ? seg([['detail','Detailed'],['quick','Totals only']], mode, 'rmode') : '<span></span>'}<button class="tool-btn" data-a="rules:${g.tid}:round" aria-label="Rules">${ICON.book}</button></div>`;
   const dlr = dealerAt(g, i), lbl = [E.roundLabel && mode === 'detail' ? E.roundLabel(g, i) : '', dlr ? `${pname(dlr)} dealt` : ''].filter(Boolean).join(' \u00b7 ');
   if(lbl) h += `<div class="eyebrow" style="margin:0 4px 10px">${esc(lbl)}</div>`;
   h += `<div class="rsum" id="rsum"></div>`;
@@ -1768,18 +2054,153 @@ function roundHtml(){
     if(nx) h += `<button class="btn secondary" data-a="dtab:${nx}">Next: ${esc(pname(nx))}</button>`;
   } else h += g.players.map(p => pcard(g, p, mode)).join('');
   h += `<p class="hint" id="rerr"></p>`;
-  if(editing) h += `<div class="stackgap"><button class="btn danger" style="background:var(--sheetcard)" data-a="delround">Delete ${E.unit || 'Round'} ${i + 1}</button></div>`;
-  return h;
+  h += `<div class="stackgap"><button class="btn primary" id="saveBig" data-a="saveRound">${editing ? 'Save Changes' : `Save ${esc(rname(g, i))}`}</button>${editing ? `<button class="btn danger" style="background:var(--sheetcard)" data-a="delround">Delete ${rname(g, i)}</button>` : ''}</div>`;
+  return h + kpHtml();
 }
 function syncRound(){
   const g = RG(), mode = roundMode(g), d = ui.draft;
-  document.querySelectorAll('#sheet input[data-k]').forEach(inp => { if(inp === document.activeElement) return; const v = d[inp.dataset.p][inp.dataset.k]; inp.value = inp.classList.contains('num-in') ? (v ?? '') : num(v); });
+  const E = eng(g);
+  document.querySelectorAll('#sheet [data-kc]').forEach(c => { if(c.dataset.kc === 'box') return; const [p, k] = c.dataset.kc.split(':'), f = fieldsFor(g, p, mode).find(x => x.k === k); if(!f) return; const t = cellText(f, d[p][k]); if(c.innerHTML !== t) c.innerHTML = t;
+    // Someone who went out has no points to count
+    if(E.offWhenSkipped){ const off = !!(E.skipKey && E.skipKey(d[p], k)); c.disabled = off; c.closest('.frow')?.classList.toggle('off', off); c.parentElement.querySelectorAll('[data-a^="st:"]').forEach(x => x.disabled = off); } });
   document.querySelectorAll('#sheet [data-a^="tg:"]').forEach(b => { const [, p, k] = b.dataset.a.split(':'); const on = !!d[p][k]; b.setAttribute('aria-pressed', on); const c = b.querySelector('.check'); c.classList.toggle('on', on); c.textContent = on ? '✓' : ''; });
   const res = computeRound(g, mode);
   g.players.forEach(p => document.querySelectorAll(`#sheet [data-live="${p}"]`).forEach(el => el.textContent = signed(res.scores[p] || 0)));
   const sum = $('#rsum'); if(sum) sum.innerHTML = res.summary || '';
+  kpSync();
 }
 function fixField(g, pid, k){ const E = eng(g); if(E.fix) E.fix(ui.draft[pid], k); if(E.after && roundMode(g) === 'detail') E.after(g, ui.draft); }
+
+/* ---------- number pad ----------
+   Score boxes are buttons, not text fields, so the phone keyboard never opens.
+   Tapping a box opens Tally's own pad: typing replaces what was there, and Next
+   walks through every box in the order the game is played. */
+const KP_ICON = {
+  del:'<svg viewBox="0 0 28 20" width="26" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 2h15a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9L2 10z"/><path d="M13 6.5l7 7M20 6.5l-7 7"/></svg>',
+  hide:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>',
+  next:'<svg viewBox="0 0 10 16" width="8" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l6 6-6 6"/></svg>'
+};
+function kpHtml(){
+  // A calculator-style pad: Next is the big key under your thumb
+  const keys = ['1','2','3','del','4','5','6','neg','7','8','9','next','hide','0'];
+  const lab = {del:KP_ICON.del, neg:'−', hide:KP_ICON.hide, next:''}, aria = {del:'Delete', neg:'Minus', hide:'Hide number pad'};
+  return `<div class="kpad" id="kpad" hidden><div class="kp-bar"><div class="kp-who" id="kpWho"></div><div class="kp-pos" id="kpPos"></div></div>`
+    + `<div class="kp-keys">${keys.map(k => `<button type="button" class="kp-key k-${k}${['del','neg','hide'].includes(k) ? ' fn' : ''}" data-kp="${k}" ${k === 'neg' ? 'id="kpNeg"' : k === 'next' ? 'id="kpNext"' : ''} ${aria[k] ? `aria-label="${aria[k]}"` : ''}>${lab[k] ?? k}</button>`).join('')}</div></div>`;
+}
+// Every number box in the round, in the order Next visits them
+function kpCells(){
+  const g = RG(), mode = roundMode(g), E = eng(g);
+  const all = g.players.flatMap(p => fieldsFor(g, p, mode).filter(f => f.type === 'num' || f.type === 'step').map(f => ({p, k:f.k, f})));
+  // Some games go round the table one column at a time: every bid, then every trick
+  if(mode === 'detail' && E.seq) return [...E.seq.flatMap(k => all.filter(c => c.k === k)), ...all.filter(c => !E.seq.includes(c.k))];
+  return all;
+}
+const kpSkip = c => { const E = eng(RG()); return !!(c.f && c.f.noNext) || !!(E.skipKey && E.skipKey(ui.draft[c.p] || {}, c.k)); };
+const kpField = c => fieldsFor(RG(), c.p, roundMode(RG())).find(f => f.k === c.k);
+const kpSel = kp => `#sheet [data-kc="${kp.box ? 'box' : kp.p + ':' + kp.k}"]`;
+function kpAfter(kp){
+  const L = kpCells(), i = L.findIndex(c => c.p === kp.p && c.k === kp.k);
+  return L.slice(i + 1).find(c => !kpSkip(c)) || null;
+}
+function kpSync(){
+  const pad = $('#kpad'), sh = $('#sheet'); if(!pad) return;
+  const kp = ui.kp, cell = kp ? document.querySelector(kpSel(kp)) : null;
+  sh.querySelectorAll('.kcell.on').forEach(c => { if(c !== cell) c.classList.remove('on', 'fresh'); });
+  if(!kp || !cell){ ui.kp = null; pad.hidden = true; sh.classList.remove('kp'); return; }
+  cell.classList.add('on'); cell.classList.toggle('fresh', !!kp.fresh);
+  sh.classList.add('kp'); pad.hidden = false;
+  let who, what, neg, last, pos = '';
+  if(kp.box){ who = pname(ui.box.pid); what = YBOX.find(b => b.k === ui.box.k).label; neg = false; last = true; }
+  else { const f = kpField(kp); who = pname(kp.p); what = f ? f.label : ''; neg = f && (f.type === 'num' ? canNeg() : (f.min ?? 0) < 0); last = !kpAfter(kp);
+    const L = kpCells().filter(c => !kpSkip(c) || (c.p === kp.p && c.k === kp.k)), i = L.findIndex(c => c.p === kp.p && c.k === kp.k); if(L.length > 1 && i >= 0) pos = `${i + 1} of ${L.length}`; }
+  $('#kpPos').textContent = pos;
+  $('#kpWho').innerHTML = `${avatar(kp.box ? ui.box.pid : kp.p).replace('class="avatar', 'class="avatar sm')}<span><b>${esc(who)}</b><small>${esc(what)}</small></span>`;
+  const nx = $('#kpNext'), nl = kp.box ? 'Save' : last ? 'Done' : `Next${KP_ICON.next}`; if(nx.innerHTML !== nl) nx.innerHTML = nl; nx.classList.toggle('last', last);
+  $('#kpNeg').classList.toggle('off', !neg); $('#kpNeg').disabled = !neg;
+}
+// Keep the box being typed into in view, above the pad
+function kpScroll(smooth){
+  const kp = ui.kp, sh = $('#sheet'), pad = $('#kpad'); if(!kp || !pad || pad.hidden) return;
+  const cell = document.querySelector(kpSel(kp)); if(!cell) return;
+  const top = sh.getBoundingClientRect().top + 58, bottom = pad.getBoundingClientRect().top - 10;
+  const card = cell.closest('.pcard'), rc = card ? card.getBoundingClientRect() : null, rr = (cell.closest('.frow') || cell).getBoundingClientRect();
+  let dy;
+  if(rc && rc.height <= bottom - top) dy = rc.bottom > bottom ? rc.bottom - bottom : rc.top < top ? rc.top - top : 0;
+  // A tall card: keep the box in view, and show as much of the player's name above it as fits
+  else dy = clamp(rc ? rc.top - top : 0, rr.bottom - bottom, rr.top - top);
+  if(Math.abs(dy) > 1) sh.scrollBy({top:dy, behavior:smooth && !reduceMotion() ? 'smooth' : 'auto'});
+}
+function kpGo(c){
+  const g = RG(), E = eng(g);
+  ui.kp = {p:c.p, k:c.k, fresh:true};
+  if(E.tabs && roundMode(g) === 'detail' && c.p !== ui.dtab){ ui.dtab = c.p; redrawSheet(roundHtml()); syncRound(); $('#sheet').scrollTop = 0; }
+  else kpSync();
+  kpScroll(true);
+}
+function kpDone(){
+  ui.kp = null; kpSync();
+  const sh = $('#sheet'); sh.scrollTo({top:sh.scrollHeight, behavior:reduceMotion() ? 'auto' : 'smooth'});
+  const b = $('#saveBig'); if(b){ b.classList.remove('nudge'); void b.offsetWidth; b.classList.add('nudge'); }
+}
+function kpNext(){
+  const kp = ui.kp; if(!kp) return;
+  if(kp.box) return saveBox();
+  // Leaving a counter untouched means 0, and that counts as answered
+  const f = kpField(kp), d = ui.draft[kp.p];
+  if(f && f.type === 'step' && !filled(d[kp.k])){ d[kp.k] = num(d[kp.k]); fixField(RG(), kp.p, kp.k); syncRound(); }
+  const n = kpAfter(kp); n ? kpGo(n) : kpDone();
+}
+function kpShakeAt(p, k){ const c = document.querySelector(`#sheet [data-kc="${p}:${k}"]`); if(!c) return; c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); }
+function kpShake(){ const c = ui.kp && document.querySelector(kpSel(ui.kp)); if(!c) return; c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); buzz([6, 30, 6]); }
+// Type into the current string: digits replace a fresh box, otherwise append
+function kpEdit(str, key, fresh, min, max){
+  if(fresh) str = key === 'neg' && str && str !== '0' ? str : '';
+  if(key === 'del') return fresh ? '' : str.slice(0, -1);
+  if(key === 'neg') return str.startsWith('-') ? str.slice(1) : '-' + str;
+  const neg = str.startsWith('-'); let dg = str.replace('-', '');
+  if(dg === '0') dg = '';
+  dg += key; if(dg.length > 4) return null;
+  const v = Number((neg ? '-' : '') + dg);
+  if(v > max || v < min){ dg = key; const w = Number((neg ? '-' : '') + dg); if(w > max || w < min) return null; }
+  return (neg ? '-' : '') + dg;
+}
+function kpPress(key){
+  const kp = ui.kp; if(!kp || !$('#kpad')) return;
+  if(key === 'next') return kpNext();
+  if(key === 'hide'){ ui.kp = null; kpSync(); return; }
+  buzz(4);
+  if(kp.box){
+    const out = kpEdit(kp.fresh ? '' : String(ui.box.v ?? ''), key, kp.fresh, 0, 30); if(out == null) return kpShake();
+    ui.box.v = out === '' ? null : Number(out); kp.fresh = out === '';
+    const c = document.querySelector(kpSel(kp)); c.innerHTML = ui.box.v == null ? '<span class="ph">0</span>' : String(ui.box.v);
+    $('#sheetAction').disabled = ui.box.v == null; document.querySelectorAll('#sheet .opt').forEach(o => o.classList.toggle('on', o.dataset.a === 'bv:' + ui.box.v));
+    return kpSync();
+  }
+  const g = RG(), f = kpField(kp), d = ui.draft[kp.p]; if(!f) return;
+  const isNum = f.type === 'num', min = f.min ?? (isNum ? -9999 : 0), max = f.max ?? 9999;
+  if(key === 'neg' && !(isNum ? canNeg() : min < 0)) return;
+  const cur = isNum ? String(d[kp.k] ?? '') : (filled(d[kp.k]) ? String(num(d[kp.k])) : '');
+  const out = kpEdit(cur, key, kp.fresh, min, max); if(out == null) return kpShake();
+  d[kp.k] = isNum ? out : (out === '' || out === '-' ? 0 : clamp(Number(out), min, max));
+  kp.fresh = !isNum && (out === '' || out === '-');
+  fixField(g, kp.p, kp.k); syncRound();
+}
+function kpActivate(sel){
+  if(sel === 'box'){ ui.kp = {box:true, fresh:true}; kpSync(); return; }
+  const [p, k] = sel.split(':');
+  ui.kp = {p, k, fresh:true}; kpSync(); kpScroll(true); buzz(4);
+}
+// After a toggle (like Went out) the box being typed into may no longer need a number
+function kpRecheck(){ if(ui.kp && !ui.kp.box && kpSkip(ui.kp)){ const n = kpAfter(ui.kp); n ? kpGo(n) : (ui.kp = null, kpSync()); } }
+// Closing a new round without saving keeps what was typed, ready for next time
+function stashRound(){
+  ui.roundOpen = false;
+  if(!ui.round || ui.round.idx != null || !ui.draft) return;
+  const g = realG(); if(!g || g.status !== 'active') return;
+  const any = g.players.some(p => Object.values(ui.draft[p] || {}).some(v => filled(v) && v !== false));
+  if(any){ g.pending = {n:g.rounds.length, m:ui.round.mode, d:JSON.parse(JSON.stringify(ui.draft))}; save(); render(); toast(g.tid === 'wizard' && g.players.every(p => filled(ui.draft[p].bid)) && !g.players.some(p => filled(ui.draft[p].tricks)) ? 'Bids saved. Add tricks after the hand.' : 'Kept what you entered'); }
+  else if(g.pending){ delete g.pending; save(); render(); }
+}
 // After an edit, later rounds that depend on earlier ones (Sushi Go desserts, Phase 10 phases) are re-scored
 function rescoreFrom(g, start){
   const E = eng(g); if(!E.compute) return;
@@ -1796,16 +2217,18 @@ function saveRound(){
   const res = computeRound(gv, mode);
   if(res.err){ const e = $('#rerr'); e.textContent = res.err; e.className = 'hint danger'; toast(res.err); return; }
   const round = {scores:res.scores, raw:JSON.parse(JSON.stringify(ui.draft))}; if(res.detail) round.detail = res.detail; if(mode === 'quick' && eng(g).fields) round.q = true;
-  if(idx == null) g.rounds.push(round); else { g.rounds[idx] = round; rescoreFrom(g, idx + 1); }
+  if(idx == null){ g.rounds.push(round); delete g.pending; } else { g.rounds[idx] = round; rescoreFrom(g, idx + 1); if(g.pending) delete g.pending; }
+  ui.roundOpen = false; ui.kp = null; ui.justScored = idx == null ? g.id : null;
   if(g.status === 'active') touch(g);
   if(TMR.gid === g.id) resetTimer(g.id, TMR.total);
-  save(); closeSheet(); render(); sfx('save'); buzz(12);
-  if(idx != null) return toast(`${unit} ${idx + 1} updated`);
+  save(); closeSheet(); animateBoard(() => render()); sfx('save'); buzz(12);
+  if(idx != null) return toast(`${rname(g, idx)} updated`);
   const e = endInfo(g); if(e) toast(e.msg + ' Tap Finish when you’re ready.');
 }
 function deleteRound(){
   const g = realG(), idx = ui.round.idx, unit = eng(g).unit || 'Round';
-  g.rounds.splice(idx, 1); rescoreFrom(g, idx); save(); closeSheet(); render(); toast(`${unit} ${idx + 1} deleted`);
+  ui.roundOpen = false; ui.kp = null; delete g.pending;
+  g.rounds.splice(idx, 1); rescoreFrom(g, idx); save(); closeSheet(); render(); toast(`${rname(g, idx)} deleted`);
 }
 
 /* choose who is dealing */
@@ -1813,14 +2236,16 @@ function openDealer(gid){
   const g = S.games.find(x => x.id === gid), cur = dealerAt(g, g.rounds.length);
   let h = `<div class="sheet-h"><div class="l"><button data-a="closeSheet">Cancel</button></div><b>Who\u2019s Dealing?</b><div class="r"></div></div><div class="group">`;
   h += g.players.map(p => `<button class="row" data-a="setdealer:${g.id}:${p}">${avatar(p)}<div class="grow t1">${esc(pname(p))}</div>${p === cur ? '<span class="check on">\u2713</span>' : ''}</button>`).join('');
-  openSheet(h + `</div><p class="foot">After this, the deal keeps passing to the left in seating order.</p>`);
+  openSheet(h + `</div>`);
 }
 
 /* yahtzee box */
 function openBox(gid, pid, k){
   const g = S.games.find(x => x.id === gid), cur = g.card[pid][k];
   ui.box = {gid, pid, k, v:cur ?? null, bonus:!!g.card[pid]['b_' + k], had:cur != null};
+  const B = YBOX.find(b => b.k === k);
   openSheet(boxHtml());
+  if(!B.up && !B.fixed){ ui.kp = {box:true, fresh:true}; kpSync(); }
 }
 function boxHtml(){
   const {gid, pid, k, v, bonus, had} = ui.box, g = S.games.find(x => x.id === gid), B = YBOX.find(b => b.k === k);
@@ -1831,11 +2256,11 @@ function boxHtml(){
   } else if(B.fixed){
     h += `<div class="opts two"><button class="opt ${v === B.fixed ? 'on' : ''}" data-a="bv:${B.fixed}"><b>${B.fixed}</b><span>Scored it</span></button><button class="opt ${v === 0 ? 'on' : ''}" data-a="bv:0"><b>0</b><span>Scratch</span></button></div>`;
   } else {
-    h += `<div class="free"><div class="stepper"><button type="button" data-a="bstep:-1" aria-label="Less">−</button><input type="text" inputmode="numeric" id="boxv" value="${v ?? ''}" placeholder="0" autocomplete="off"><button type="button" data-a="bstep:1" aria-label="More">+</button></div></div><div class="opts two"><button class="opt ${v === 0 ? 'on' : ''}" data-a="bv:0"><b>0</b><span>Scratch</span></button><button class="opt" data-a="bv:30"><b>30</b><span>All sixes</span></button></div>`;
+    h += `<div class="free"><div class="stepper"><button type="button" data-a="bstep:-1" aria-label="Less">−</button><button type="button" class="kcell${ui.kp && ui.kp.box ? ' on' : ''}" id="boxv" data-kc="box" aria-label="Total of all five dice">${v ?? '<span class="ph">0</span>'}</button><button type="button" data-a="bstep:1" aria-label="More">+</button></div></div><div class="opts two"><button class="opt ${v === 0 ? 'on' : ''}" data-a="bv:0"><b>0</b><span>Scratch</span></button><button class="opt" data-a="bv:30"><b>30</b><span>All sixes</span></button></div>`;
   }
   if(g.card[pid].yz === 50 && k !== 'yz') h += `<div class="group" style="margin-top:14px"><button type="button" class="frow tog" data-a="bbonus"><div class="fl"><div>Bonus Yahtzee +100</div></div><span class="check ${bonus ? 'on' : ''}">${bonus ? '✓' : ''}</span></button></div>`;
   if(had) h += `<div class="stackgap"><button class="btn danger" style="background:var(--sheetcard)" data-a="clearBox">Clear Box</button></div>`;
-  return h;
+  return h + (!B.up && !B.fixed ? kpHtml() : '');
 }
 function saveBox(){
   const {gid, pid, k, v, bonus} = ui.box, g = S.games.find(x => x.id === gid), B = YBOX.find(b => b.k === k);
@@ -1873,10 +2298,11 @@ function openPlayerSheet(pid){
   h += `<div class="hero" style="padding-top:8px"><label class="photo-pick" for="pFile"><span id="pPreview">${avatarRaw(p ? p.name : '', ui.pColor, 'xl', ui.pPhoto)}</span><span class="cam">${ICON.camera}</span></label>
     <div class="photo-actions"><label class="add-btn" for="pFile" id="pPhotoLabel">${ui.pPhoto ? 'Change Photo' : 'Add Photo'}</label><button class="add-btn danger" data-a="rmPhoto" id="pRemove" ${ui.pPhoto ? '' : 'hidden'}>Remove</button></div>
     <input type="file" id="pFile" accept="image/*" hidden></div>`;
-  h += `<div class="group plain"><div class="row"><input class="field" type="text" id="pName" placeholder="Name" value="${esc(p ? p.name : '')}" autocomplete="off" autocapitalize="words" maxlength="24"></div></div>`;
+  h += `<div class="group plain"><div class="row"><input class="field" type="text" id="pName" placeholder="Name" value="${esc(p ? p.name : '')}" autocomplete="off" autocapitalize="words" maxlength="24" enterkeyhint="done"></div></div>`;
   h += `<div id="pColors" ${ui.pPhoto ? 'hidden' : ''}><h2 class="sh" style="font-size:15px;margin-top:20px">Colour</h2><div class="group"><div class="swatches">${COLORS.map(c => `<button class="sw ${c === ui.pColor ? 'on' : ''}" style="background:${c}" data-a="color:${c.slice(1)}" aria-label="Colour ${c}"></button>`).join('')}</div></div></div>`;
   openSheet(h);
-  setTimeout(() => { if(window.matchMedia('(pointer:fine)').matches) $('#pName')?.focus(); }, 340);
+  // A new player starts with the keyboard up, ready for a name (it has to happen inside the tap on iPhone)
+  if(!p) try{ $('#pName').focus({preventScroll:true}); }catch(e){}
 }
 function updatePreview(){
   const n = $('#pName')?.value || '';
@@ -1908,9 +2334,9 @@ function savePlayer(){
 }
 
 /* confirm */
-function confirmSheet(title, msg, label, fn){
+function confirmSheet(title, msg, label, fn, danger = true){
   ui.confirm = fn;
-  openSheet(`<div style="padding-top:12px"><div class="group"><div class="action-title"><b>${esc(title)}</b>${esc(msg)}</div><button class="action-btn" data-a="doConfirm">${esc(label)}</button></div><button class="action-cancel" data-a="closeSheet">Cancel</button></div>`);
+  openSheet(`<div style="padding-top:12px"><div class="group"><div class="action-title"><b>${esc(title)}</b>${esc(msg)}</div><button class="action-btn${danger ? '' : ' safe'}" data-a="doConfirm">${esc(label)}</button></div><button class="action-cancel" data-a="closeSheet">Cancel</button></div>`);
 }
 
 /* ---------- events ---------- */
@@ -1919,7 +2345,10 @@ document.addEventListener('click', e => {
   const [a, b, c, d] = el.dataset.a.split(':');
   const G = () => RG();
   switch(a){
-    case 'tab': closeSheet(); ui.tab = b; ui.stack = []; go(); break;
+    case 'tab': { closeSheet();
+      // Tapping the tab you're on goes back to its top, like iOS
+      if(ui.tab === b && !ui.stack.length){ window.scrollTo({top:0, behavior:reduceMotion() ? 'auto' : 'smooth'}); break; }
+      const dir = ui.tab === b ? 'pop' : 'tab'; ui.tab = b; ui.stack = []; go(dir); break; }
     case 'theme': setSetting('theme', b); render(); break;
     case 'defq': setSetting('quick', b === 'quick'); render(); break;
     case 'pro': openPro(); break;
@@ -1943,10 +2372,10 @@ document.addEventListener('click', e => {
     case 'rpskip': closeReplay(true); break;
     case 'rpdone': closeReplay(true); break;
     case 'rpagain': { RP.timers.forEach(clearTimeout); RP.timers = []; $('#rpEnd').hidden = true; $('.rp-skip').hidden = false; RP.i = 0; drawFrame(0, true); clearTimeout(RP.timer); RP.timer = setTimeout(stepReplay, 700); break; }
-    case 'push': ui.stack.push(b === 'pgame' ? {type:b, id:c, tid:d} : {type:b, id:c}); go(); break;
+    case 'push': ui.stack.push(b === 'pgame' ? {type:b, id:c, tid:d} : {type:b, id:c}); go('push'); break;
     case 'closeAll': closeSheet(); break;
     case 'rjump': { const el = document.getElementById(b); if(el) el.scrollIntoView({behavior:reduceMotion() ? 'auto' : 'smooth', block:'start'}); break; }
-    case 'back': ui.stack.pop(); go(); break;
+    case 'back': ui.stack.pop(); go('pop'); break;
     case 'closeSheet': closeSheet(); break;
     case 'setup': openSetup(b); break;
     case 'squick': ui.setup.quick = b === 'quick'; refreshSetup(); break;
@@ -1966,8 +2395,11 @@ document.addEventListener('click', e => {
     case 'round': openRound(b); break;
     case 'editround': openRound(b, Number(c)); break;
     case 'delround': deleteRound(); break;
-    case 'rmode': { ui.round.mode = b; if(ui.round.idx == null){ realG().quick = b === 'quick'; save(); } redrawSheet(roundHtml()); syncRound(); break; }
-    case 'rules': { const t = tmpl(b), back = c === 'setup' ? () => { redrawSheet(setupHtml()); $('#sheet').scrollTop = 0; } : c === 'round' ? () => { redrawSheet(roundHtml()); syncRound(); } : null; openRulesSheet(t, back); break; }
+    case 'rmode': { ui.round.mode = b; if(ui.round.idx == null){ realG().quick = b === 'quick'; save(); }
+      const fc = ui.round.idx == null ? kpCells().find(x => !kpSkip(x) && !filled(ui.draft[x.p][x.k])) : null; ui.kp = fc ? {p:fc.p, k:fc.k, fresh:true} : null;
+      if(fc && eng(RG()).tabs) ui.dtab = fc.p;
+      redrawSheet(roundHtml()); syncRound(); kpScroll(false); break; }
+    case 'rules': { const t = tmpl(b), back = c === 'setup' ? () => { redrawSheet(setupHtml()); $('#sheet').scrollTop = 0; } : c === 'round' && ui.roundOpen ? () => { if(!ui.roundOpen || !realG()) return closeSheet(); redrawSheet(roundHtml()); syncRound(); } : null; openRulesSheet(t, back); break; }
     case 'sheetBack': { const fn = ui.sheetBack; ui.sheetBack = null; fn ? fn() : closeSheet(); break; }
     case 'libtab': ui.libTab = b; render(); break;
     case 'libsort': ui.libSort = b; refreshLib(); break;
@@ -2007,20 +2439,23 @@ document.addEventListener('click', e => {
     case 'tmreset': resetTimer(TMR.gid, TMR.total); render(); break;
     case 'teamn': ui.setup.teamN = Number(b); ui.setup.team = {}; refreshSetup(); break;
     case 'teamset': ui.setup.team[b] = Number(c); refreshSetup(); break;
-    case 'dtab': ui.dtab = b; redrawSheet(roundHtml()); syncRound(); $('#sheet').scrollTop = 0; break;
+    case 'dtab': { ui.dtab = b; if(ui.kp){ const c = kpCells().find(x => x.p === b && !kpSkip(x)); ui.kp = c ? {p:c.p, k:c.k, fresh:true} : null; } redrawSheet(roundHtml()); syncRound(); $('#sheet').scrollTop = 0; break; }
     case 'st': { const g = G(), f = fieldsFor(g, b, roundMode(g)).find(x => x.k === c); const dd = ui.draft[b];
-      dd[c] = clamp(num(dd[c]) + Number(d), f.min ?? 0, f.max ?? 99); fixField(g, b, c); syncRound(); break; }
+      const nv = clamp(num(dd[c]) + Number(d), f.min ?? 0, f.max ?? 99); if(nv === num(dd[c]) && filled(dd[c])){ kpShakeAt(b, c); break; }
+      dd[c] = nv; if(ui.kp && ui.kp.p === b && ui.kp.k === c) ui.kp.fresh = true; buzz(4); fixField(g, b, c); syncRound(); break; }
     case 'tg': { const g = G(), f = fieldsFor(g, b, roundMode(g)).find(x => x.k === c);
       ui.draft[b][c] = !ui.draft[b][c];
       if(f.one && ui.draft[b][c]) g.players.forEach(p => { if(p !== b && ui.draft[p][c]){ ui.draft[p][c] = false; } });
-      fixField(g, b, c); syncRound(); break; }
+      buzz(6); fixField(g, b, c); syncRound(); kpRecheck();
+      if(ui.draft[b][c]){ const ck = el.querySelector('.check'); ck?.classList.add('pop'); setTimeout(() => ck?.classList.remove('pop'), 320); } break; }
     case 'neg': { const dd = ui.draft[b]; const v = String(dd[c] ?? '').trim(); dd[c] = v.startsWith('-') ? v.slice(1) : '-' + v; fixField(G(), b, c); syncRound(); $(`#f_${b}_${c}`)?.focus(); break; }
     case 'saveRound': saveRound(); break;
-    case 'undo': { const g = S.games.find(x => x.id === b); g.rounds.pop(); save(); render(); toast(`Last ${(eng(g).unit || 'round').toLowerCase()} removed`); break; }
+    case 'undo': { const g = S.games.find(x => x.id === b), nm = rname(g, g.rounds.length - 1);
+      confirmSheet(`Remove ${nm}?`, 'Its scores come off everyone\u2019s totals. You can also tap a row to fix it instead.', `Remove ${nm}`, () => { g.rounds.pop(); delete g.pending; save(); animateBoard(() => render()); toast(`${nm} removed`); }); break; }
     case 'ybox': openBox(b, c, d); break;
-    case 'bv': ui.box.v = Number(b); redrawSheet(boxHtml()); break;
-    case 'bstep': { ui.box.v = clamp((ui.box.v ?? 0) + Number(b), 0, 30); const i = $('#boxv'); if(i) i.value = ui.box.v; $('#sheetAction').disabled = false; break; }
-    case 'bbonus': ui.box.bonus = !ui.box.bonus; redrawSheet(boxHtml()); break;
+    case 'bv': ui.box.v = Number(b); if(ui.kp) ui.kp.fresh = true; redrawSheet(boxHtml()); kpSync(); buzz(6); break;
+    case 'bstep': { ui.box.v = clamp((ui.box.v ?? 0) + Number(b), 0, 30); const i = $('#boxv'); if(i) i.textContent = ui.box.v; $('#sheetAction').disabled = false; if(ui.kp) ui.kp.fresh = true; buzz(4); break; }
+    case 'bbonus': ui.box.bonus = !ui.box.bonus; redrawSheet(boxHtml()); kpSync(); buzz(6); break;
     case 'saveBox': saveBox(); break;
     case 'clearBox': { const {gid, pid, k} = ui.box, g = S.games.find(x => x.id === gid); delete g.card[pid][k]; delete g.card[pid]['b_' + k]; save(); closeSheet(); render(); break; }
     case 'finish': finishGame(b); break;
@@ -2036,6 +2471,13 @@ document.addEventListener('click', e => {
     case 'delplayer': confirmSheet(`Delete ${pname(b)}?`, 'Past games keep their scores, but this player’s profile and stats will be removed.', 'Delete Player', () => { S.players = S.players.filter(p => p.id !== b); save(); ui.stack.pop(); go(); }); break;
     case 'filter': ui.statFilter = b; render(); break;
     case 'resetSample': confirmSheet('Load sample data?', 'This replaces everything on this device with five sample players and their games.', 'Load Sample Data', () => { S = seed(); save(); ui.stack = []; go(); toast('Sample data loaded'); }); break;
+    // Hidden: tap Version 7 times to switch sample data on or off (your real games are kept safe meanwhile)
+    case 'ver': {
+      const now = Date.now(); ui.verTaps = now - (ui.verAt || 0) < 1500 ? (ui.verTaps || 0) + 1 : 1; ui.verAt = now;
+      if(ui.verTaps >= 7){ ui.verTaps = 0; S.sampleMode ? sampleOff() : confirmSheet('Show sample data?', 'Tally fills with made-up players and months of games so you can see what a well-used app looks like. Your own players and games are set aside, untouched, and come back when you turn it off.', 'Show Sample Data', sampleOn, false); }
+      else if(ui.verTaps >= 4) toast(`${7 - ui.verTaps} more`);
+      break; }
+    case 'sampleOff': confirmSheet('Leave sample data?', 'Your own players and games come back exactly as you left them.', 'Back to My Games', sampleOff, false); break;
     case 'eraseAll': confirmSheet('Erase all data?', 'Every player, game and stat on this device will be deleted. This can’t be undone.', 'Erase All Data', () => { S = {players:[], games:[], customs:[], added:[], sample:false, v:3, settings:S.settings}; save(); ui.stack = []; ui.tab = 'players'; go(); toast('All data erased'); }); break;
     case 'doConfirm': { const fn = ui.confirm; ui.confirm = null; closeSheet(); fn && fn(); break; }
   }
@@ -2075,8 +2517,21 @@ document.addEventListener('change', e => {
   const sw = {setReplay:'replay', setAwake:'awake', setSound:'sound', setHaptics:'haptics'}[e.target.id];
   if(sw){ setSetting(sw, e.target.checked); if(sw === 'sound' && e.target.checked) sfx('save'); if(sw === 'haptics' && e.target.checked) buzz(15); }
 });
-document.addEventListener('focusin', e => { if(e.target.matches && e.target.matches('#sheet input[inputmode=numeric]')) setTimeout(() => e.target.select?.(), 0); });
+// The pad reacts on touch-down, like a real keyboard
+$('#sheet').addEventListener('pointerdown', e => {
+  const k = e.target.closest('[data-kp]'); if(!k || k.disabled) return;
+  e.preventDefault(); k.classList.add('down'); setTimeout(() => k.classList.remove('down'), 110);
+  kpPress(k.dataset.kp);
+});
+$('#sheet').addEventListener('click', e => {
+  const k = e.target.closest('[data-kp]'); if(k){ if(e.detail === 0 && !k.disabled) kpPress(k.dataset.kp); return; }
+  const c = e.target.closest('[data-kc]'); if(c) kpActivate(c.dataset.kc);
+});
 document.addEventListener('keydown', e => {
+  if(ui.kp && $('#kpad') && !$('#sheetWrap').hidden && !e.metaKey && !e.ctrlKey && !e.altKey){
+    const k = /^\d$/.test(e.key) ? e.key : e.key === 'Backspace' || e.key === 'Delete' ? 'del' : e.key === '-' ? 'neg' : e.key === 'Enter' || e.key === 'Tab' ? 'next' : e.key === 'Escape' ? 'hide' : null;
+    if(k){ e.preventDefault(); kpPress(k); return; }
+  }
   if(e.key === 'Escape' && !$('#replay').hidden) return closeReplay(true);
   if(e.key === 'Escape' && !$('#sheetWrap').hidden) return closeSheet();
   if(e.key !== 'Enter') return;
@@ -2371,10 +2826,10 @@ const rulesFor = t => RULES[t.id] || customRules(t);
 const RB = {
   blitz:{score:[['Each of your cards in the Dutch piles','+1'],['Each card left in your Blitz pile','−2'],['Cards in your Post and Wood piles','0']],
     notes:['Sort the cards from the middle by the pictures on their backs, then count.','Scores can go below zero.'],
-    tally:['After each hand, enter how many cards each player got into the Dutch piles and how many are left in their Blitz pile. Tally works out the score.','If only one player has an empty Blitz pile, Tally marks them as having blitzed. If more than one is empty, tap Blitzed for the player who called it.','A ★ in the score sheet marks the player who blitzed.']},
+    tally:['After each hand, enter what’s left in everyone’s Blitz pile, then how many cards each player got into the Dutch piles. Tally works out the score.','If only one player has an empty Blitz pile, Tally marks them as having blitzed. If more than one is empty, tap Blitzed for the player who called it.','A ★ in the score sheet marks the player who blitzed.']},
   fivecrowns:{score:[['3 to 10','Face value'],['Jack','11'],['Queen','12'],['King','13'],['Wild card of the round','20'],['Joker','50'],['Player who went out','0']],
     notes:['Only cards you couldn’t put in a book or run count against you.'],
-    tally:['Each round shows how many cards to deal and which rank is wild.','Tap Went out for the player who laid down first, then enter the points left in everyone else’s hand.','Wilds and Jokers held are already part of those points. Entering them separately powers stats like Jokers caught holding.','A ● in the score sheet marks who went out.']},
+    tally:['Each round shows how many cards to deal and which rank is wild.','Tap Went out for the player who laid down first, then enter the points left in everyone else’s hand.','A ● in the score sheet marks who went out.']},
   wizard:{score:[['Exact bid','20 + 10 per trick'],['Exact bid of 0','20'],['Missed bid','−10 per trick off']],
     notes:['Extra tricks don’t earn anything. They mean you missed your bid.'],
     tally:['Tally sets the number of rounds from the number of players.','Enter each player’s bid and the tricks they won. Tally checks that the tricks add up to the cards dealt and works out the score.','Green under a score means the bid was made.']},
@@ -2383,10 +2838,10 @@ const RB = {
     tally:['Choose Sushi Go! or Sushi Go Party! when you start. For Party, pick the menu you’re playing with.','After each round, count each player’s cards, one player at a time. Nigiri that sat on wasabi go in the wasabi boxes.','Desserts are kept across rounds and scored after round 3.']},
   qwirkle:{score:[['Each tile in a line you made or added to','1'],['Qwirkle (a line of 6)','12'],['Playing your last tile','+6'],['Trading tiles','0']],
     notes:['A tile that sits in two lines scores for both.'],
-    tally:['Score one turn at a time for everyone.','Enter the points each player scored, including Qwirkle bonuses, and how many Qwirkles they made. Tap Traded for a player who swapped tiles.','Tap Played last tile for whoever went out. Tally adds the 6-point bonus and ends the game.','A ★ marks a Qwirkle and a ● marks who went out.']},
+    tally:['Score one turn at a time for everyone.','Enter the points each player scored, including Qwirkle bonuses. Next skips the Qwirkles box: tap it yourself when someone makes one. Tap Traded for a player who swapped tiles.','Tap Played last tile for whoever went out. Tally adds the 6-point bonus and ends the game.','A ★ marks a Qwirkle and a ● marks who went out.']},
   phase10:{score:[['Cards 1–9','5'],['Cards 10–12','10'],['Skip','15'],['Wild','25'],['Player who went out','0']],
     notes:['Only cards left in your hand count. Lowest total is best.'],
-    tally:['The scoreboard shows which phase each player is on.','After each hand, tap Made Phase for everyone who laid down their phase, and Went out for whoever emptied their hand.','Count each player’s leftover cards by type. Tally works out the penalty.','A ✓ marks a made phase and a ● marks who went out.']},
+    tally:['The scoreboard shows which phase each player is on.','After each hand, tap Made Phase for everyone who laid down their phase, and Went out for whoever emptied their hand.','Enter each player’s penalty points for the cards left in their hand.','A ✓ marks a made phase and a ● marks who went out.']},
   yahtzee:{score:[['Ones to Sixes','Total of that number'],['Upper bonus (63 or more)','35'],['3 or 4 of a kind','Total of all dice'],['Full house','25'],['Small straight','30'],['Large straight','40'],['Yahtzee','50'],['Chance','Total of all dice'],['Each extra Yahtzee','100']],
     tally:['Tap any box on the scorecard to fill it in. The player whose turn is next is highlighted.','Scoring a box with 0 is called scratching. Tap Scratch.','Once a player has a Yahtzee, later boxes show a Bonus Yahtzee switch.']},
   uno:{score:[['Number cards','Face value'],['Draw Two, Reverse, Skip','20'],['Wild, Wild Draw Four','50']],
@@ -2445,9 +2900,9 @@ function filterRules(q){
   const none = document.querySelector('.rnone'); if(none) none.hidden = any;
 }
 function openRulesSheet(t, back){
-  ui.sheetBack = back || null;
   const head = `<div class="sheet-h"><div class="l">${back ? `<button data-a="sheetBack">${ICON.back.replace('<svg','<svg width="11" height="17" style="vertical-align:-3px;margin-right:4px"')}Back</button>` : ''}</div><b>Rules</b><div class="r"><button data-a="closeSheet">Done</button></div></div>`;
   if($('#sheetWrap').hidden) openSheet(head + rulesBody(t)); else { redrawSheet(head + rulesBody(t)); $('#sheet').scrollTop = 0; }
+  ui.sheetBack = back || null;
 }
 
 /* ======================================================================
@@ -2576,7 +3031,7 @@ function libList(){
   }
   let h = '';
   if(CM.state === 'loading') return `<div class="empty"><p>Loading games from other players…</p></div>`;
-  if(CM.state === 'off') h += `<div class="banner"><div class="grow">Sharing games with other players is coming in the App Store version. For now, games you create are saved on this phone.</div></div>`;
+  if(CM.state === 'off') h += `<div class="banner"><div class="grow">Community games aren’t available in this view. Open the app while signed in to Claude to browse and share them. You can still create games for yourself.</div></div>`;
   const all = communityGames();
   const list = addedFirst(all.filter(x => match(x.t)).sort(ui.libSort === 'new' ? (a,b) => b.g.created - a.g.created : (a,b) => (b.adds - a.adds) || (b.g.created - a.g.created)), x => x.t);
   if(CM.state === 'ready'){
@@ -2830,7 +3285,7 @@ function customEngine(t){
   if(k === 'bid'){
     const b = t.bid || {base:10, per:1, pen:0};
     return {...base, noQuick:true,
-      fields:() => [{k:'bid', type:'step', min:0, max:20, w:'half', label:'Bid'}, {k:'tricks', type:'step', min:0, max:20, w:'half', label:'Won'}],
+      fields:() => [{k:'bid', type:'step', min:0, max:20, w:'half', label:'Bid'}, {k:'tricks', type:'step', min:0, max:20, w:'half', label:'Won'}], seq:['bid', 'tricks'],
       compute(g, D){ const scores = {}, detail = {}; let sb = 0;
         g.players.forEach(p => { const bd = num(D[p].bid), tr = num(D[p].tricks); sb += bd; scores[p] = bd === tr ? b.base + b.per * tr : -b.pen * Math.abs(bd - tr); detail[p] = {bid:bd, tricks:tr}; });
         return {scores, detail, summary:`Bids total <b>${sb}</b>.`}; },
@@ -3029,27 +3484,28 @@ const switchRow = (id, label, sub, on) => `<div class="row"><label class="grow" 
 function viewSettings(){
   const s = SET();
   let h = `<header class="lt"><h1>Settings</h1></header>`;
-  h += accountCard();
-  h += `<button class="pro-card" data-a="pro"><span class="pro-badge">${ICON.crown}</span><span class="grow"><b>Tally Pro</b><span>Unlimited custom games, replays of every game and no ads</span></span>${ICON.chev}</button>`;
-  h += `<h2 class="sh">Appearance</h2><div class="seg-wrap">${seg([['system','Automatic'],['light','Light'],['dark','Dark']], s.theme, 'theme')}</div><p class="hint">Automatic matches your phone’s setting.</p>`;
+
+
+  h += `<h2 class="sh">Appearance</h2><div class="seg-wrap">${seg([['system','Automatic'],['light','Light'],['dark','Dark']], s.theme, 'theme')}</div>`;
   h += `<h2 class="sh">Game Defaults</h2><div class="group plain">`
     + `<div class="row" style="display:grid;gap:8px"><div class="t1">Scoring for featured games</div>${seg([['detail','Detailed'],['quick','Totals only']], s.quick ? 'quick' : 'detail', 'defq')}</div>`
-    + switchRow('setReplay', 'Show replay after each game', 'A race through every round. When the lowest score wins, players run from rising lava.', s.replay)
-    + switchRow('setAwake', 'Keep screen awake during games', 'Your phone won’t lock while a game is open', s.awake)
+    + switchRow('setReplay', 'Show replay after each game', '', s.replay)
+    + switchRow('setAwake', 'Keep screen awake during games', '', s.awake)
     + `</div>`;
   h += `<h2 class="sh">Sounds &amp; Haptics</h2><div class="group plain">`
-    + switchRow('setSound', 'Sounds', 'Little chimes when you save a round and a fanfare for the winner', s.sound)
-    + switchRow('setHaptics', 'Vibration', 'Works on Android. iPhone browsers don’t allow it yet; the App Store version will use real haptics.', s.haptics)
+    + switchRow('setSound', 'Sounds', '', s.sound)
+    + switchRow('setHaptics', 'Vibration', '', s.haptics)
     + `</div>`;
   h += `<h2 class="sh">Your Data</h2><div class="group plain">`
-    + `<button class="row" data-a="backup"><div class="grow"><div class="t1 accent">Back Up to a File</div><div class="t2">Every player, photo, game and stat</div></div></button>`
-    + `<label class="row" for="restoreFile" style="cursor:pointer"><div class="grow"><div class="t1 accent">Restore from a Backup</div><div class="t2">Use this on a new phone</div></div></label>`
-    + `<button class="row" data-a="resetSample"><div class="grow t1 accent">Load Sample Data</div></button>`
+    + `<button class="row" data-a="backup"><div class="grow t1 accent">Back Up to a File</div></button>`
+    + `<label class="row" for="restoreFile" style="cursor:pointer"><div class="grow t1 accent">Restore from a Backup</div></label>`
+
     + `<button class="row" data-a="eraseAll"><div class="grow t1 danger">Erase All Data</div></button>`
     + `</div><input type="file" id="restoreFile" accept="application/json,.json" hidden>`
-    + `<p class="foot">${S.sample ? 'You’re looking at sample players and games so you can explore. ' : ''}${acct() ? 'Your stats are backed up to your account. You can still save a copy to a file.' : 'Everything is saved on this phone. Sign in, or back up to a file, before you switch phones.'}</p>`;
-  h += `<h2 class="sh">About</h2><div class="group plain"><div class="row"><div class="grow t1">Version</div><span class="meta">0.6 prototype</span></div><div class="row"><div class="grow t1">Games</div><span class="meta">${allTemplates().length} available</span></div></div>`;
-  h += `<p class="foot">Rules in Tally are plain-language summaries. Each game links to its official rulebook.</p>`;
+    ;
+  h += `<h2 class="sh">About</h2><div class="group plain"><button class="row" data-a="ver"><div class="grow t1">Version</div><span class="meta">1.0</span></button><div class="row"><div class="grow t1">Games</div><span class="meta">${TEMPLATES.filter(t => t.feat).length}</span></div></div>`;
+  h += `<p class="foot">Tally is not affiliated with, endorsed by or sponsored by the makers of any game it scores. All game names are trademarks of their respective owners.</p>`;
+
   return h;
 }
 function setSetting(k, v){ SET()[k] = v; save(); if(k === 'theme') applyTheme(); if(k === 'awake') syncWake(); }
@@ -3205,17 +3661,16 @@ function proHtml(){
 /* backup + restore */
 async function backup(){
   const c = window.claude, dl = c && typeof c.use === 'function' ? await c.use('downloads').catch(() => null) : null;
-  const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  const name = `tally-backup-${stamp}.json`, body = JSON.stringify({app:'Tally', format:1, exported:Date.now(), data:S});
   if(!dl){
-    const file = new File([body], name, {type:'application/json'});
-    // On a phone, open the share sheet so the backup can go to Files, iCloud Drive or a message
-    if(navigator.canShare && navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file], title:'Tally backup'}); toast('Backup ready'); }catch(e){} return; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click();
-    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); return toast('Backup saved');
+    const d0 = new Date(), name = `tally-backup-${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}-${String(d0.getDate()).padStart(2,'0')}.json`;
+    const blob = new Blob([JSON.stringify({app:'Tally', format:1, exported:Date.now(), data:S})], {type:'application/json'});
+    try{ const f = new File([blob], name, {type:'application/json'}); if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:'Tally backup'}); return toast('Backup ready'); } }catch(e){ if(e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    return toast('Backup saved');
   }
+  const d = new Date(), stamp = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   try{
-    await dl.save({filename:name, data:body});
+    await dl.save({filename:`tally-backup-${stamp}.json`, data:JSON.stringify({app:'Tally', format:1, exported:Date.now(), data:S})});
     toast('Backup saved');
   }catch(e){
     if(e && e.code === 'declined') return;
@@ -3410,7 +3865,7 @@ function drawFrame(i, instant){
   const g = S.games.find(x => x.id === RP.gid), f = RP.data.frames[i], E = eng(g), unit = E.unit || 'Round', R = RP.data.R, P = g.players, hang = RP.data.mode === 'hang';
   const stage = $('#rpStage'); if(!stage) return;
   stage.classList.toggle('instant', !!instant || reduceMotion());
-  $('#rpRound').textContent = i === 0 ? 'Ready…' : i === R ? 'Final result' : `${unit} ${i} of ${R}`;
+  $('#rpRound').textContent = i === 0 ? 'Ready…' : i === R ? 'Final result' : E.roundName ? `${E.roundName(i - 1)} \u00b7 ${i} of ${R}` : `${unit} ${i} of ${R}`;
   $('#rpBar').style.width = (i / R * 100) + '%';
   const call = $('#rpCall'); call.textContent = f.call || ''; call.classList.remove('pop'); void call.offsetWidth; call.classList.add('pop'); call.classList.toggle('lead', !!f.lead || (i === R && !hang));
   P.forEach(p => {
@@ -3479,11 +3934,73 @@ function closeReplay(goOn){
   if(goOn && fn) fn();
 }
 
-load(); applyTheme(); render(); initCommunity();
+/* ======================================================================
+   WELCOME — first launch: hello, add your players, pick a game
+   ====================================================================== */
+const TALLY_ART = `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="wlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A8CFF"/><stop offset="1" stop-color="#0058D0"/></linearGradient></defs>
+  <rect width="120" height="120" rx="27" fill="url(#wlg)"/>${[36, 51.6, 68.4, 84].map(x => `<rect x="${x - 3.9}" y="32.4" width="7.8" height="55.2" rx="3.9" fill="#FFFFFF"/>`).join('')}
+  <path d="M24 76.8L96 43.2" stroke="#FFCC00" stroke-width="7.8" stroke-linecap="round"/></svg>`;
+const WEL = {step:0};
+function maybeWelcome(){ if(!S.welcomed && !S.players.length) openWelcome(); }
+function openWelcome(){
+  WEL.step = 0; const el = $('#welcome'); el.hidden = false; drawWelcome();
+  document.body.classList.add('noscroll'); requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on')));
+}
+function drawWelcome(){
+  const el = $('#welcome'), n = S.players.length;
+  const dots = `<div class="wl-dots" aria-hidden="true">${[0,1,2].map(i => `<i class="${i === WEL.step ? 'on' : ''}"></i>`).join('')}</div>`;
+  let h = '';
+  if(WEL.step === 0){
+    h = `<div class="wl-body center"><div class="wl-art">${TALLY_ART}</div><h1>Welcome to Tally</h1><p>Keep score at game night and find out who really wins the most.</p></div>
+      <div class="wl-foot">${dots}<button class="btn primary" data-a="wl:next">Get Started</button></div>`;
+  } else if(WEL.step === 1){
+    h = `<div class="wl-body"><h1>Who do you play with?</h1><p>Add the people at your table. You can add more any time.</p>
+      <div class="group plain"><div class="row"><input class="field" type="text" id="wlName" placeholder="Name" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button class="add-btn" data-a="wl:add">Add</button></div></div>
+      ${wlListHtml()}</div>
+      <div class="wl-foot">${dots}<button class="btn primary" data-a="wl:next" ${n ? '' : 'disabled'}>Continue</button><button class="link-btn" data-a="wl:done">Skip for now</button></div>`;
+  } else {
+    h = `<div class="wl-body"><h1>What are you playing?</h1><p>${n >= 2 ? `${esc(listNames(S.players.slice(0, 4).map(p => p.id)))}${n > 4 ? ' and more' : ''} are ready.` : 'Pick a game to start scoring.'}</p>
+      <div class="group">${TEMPLATES.filter(t => t.feat).map(t => `<button class="row" data-a="wl:game:${t.id}">${gicon(t)}<div class="grow t1">${esc(t.name)}</div>${ICON.chev}</button>`).join('')}</div></div>
+      <div class="wl-foot">${dots}<button class="link-btn" data-a="wl:done">I’ll pick later</button></div>`;
+  }
+  el.innerHTML = `<div class="wl-in">${h}</div>`; el.scrollTop = 0;
+}
+const wlListHtml = () => S.players.length ? `<div class="group wl-list">${S.players.map(p => `<div class="row">${avatar(p.id)}<div class="grow t1">${esc(p.name)}</div><button class="link-btn danger" data-a="wl:rm:${p.id}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join('')}</div>` : '';
+function wlAdd(){
+  const inp = $('#wlName'), name = (inp && inp.value || '').trim().replace(/\s+/g, ' ');
+  if(!name) return;
+  if(S.players.some(p => p.name.toLowerCase() === name.toLowerCase())) return toast(`${name} is already added`);
+  S.players.push({id:uid(), name, color:COLORS[S.players.length % COLORS.length], created:Date.now()}); save();
+  // Update in place so the keyboard stays up for the next name
+  const st = document.querySelector('#welcome .wl-list'), list = wlListHtml();
+  if(st) st.outerHTML = list; else inp.closest('.group').insertAdjacentHTML('afterend', list);
+  inp.value = ''; const nx = document.querySelector('#welcome [data-a="wl:next"]'); if(nx) nx.disabled = false;
+  const last = document.querySelector('#welcome .wl-list .row:last-child'); if(last){ last.classList.add('pop-in'); }
+  buzz(6);
+}
+function closeWelcome(then){
+  S.welcomed = true; save();
+  const el = $('#welcome'); el.classList.remove('on'); document.body.classList.remove('noscroll');
+  setTimeout(() => { el.hidden = true; el.innerHTML = ''; }, reduceMotion() ? 0 : 250);
+  ui.tab = 'games'; ui.stack = []; go(); if(then) then();
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a^="wl:"]'); if(!el || el.disabled) return;
+  const [, b, c] = el.dataset.a.split(':');
+  if(b === 'next'){ if(WEL.step === 1){ const v = ($('#wlName') || {}).value; if(v && v.trim()) wlAdd(); } WEL.step++; drawWelcome(); if(WEL.step === 1) try{ $('#wlName')?.focus({preventScroll:true}); }catch(e){} }
+  else if(b === 'add') wlAdd();
+  else if(b === 'rm'){ S.players = S.players.filter(p => p.id !== c); save(); drawWelcome(); }
+  else if(b === 'done') closeWelcome();
+  else if(b === 'game'){ const t = tmpl(c); closeWelcome(() => openSetup(c, S.players.slice(0, t.max || 8).map(p => p.id))); }
+});
+document.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.id === 'wlName'){ e.preventDefault(); wlAdd(); } });
+// Continue works as soon as a name is typed (it adds that name for you)
+document.addEventListener('input', e => { if(e.target.id === 'wlName'){ const nx = document.querySelector('#welcome [data-a="wl:next"]'); if(nx) nx.disabled = !S.players.length && !e.target.value.trim(); } });
+
+load(); applyTheme(); render(); maybeWelcome();
 </script>
 
-<script>
-if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-</script>
-</body>
-</html>
+</body></html>
+
+<script>if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');</script>
+</body></html>
